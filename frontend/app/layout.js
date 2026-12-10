@@ -4,24 +4,27 @@
  */
 
 import '../styles/globals.css';
-import { Poppins, Inter } from 'next/font/google';
+import { Bricolage_Grotesque, Inter } from 'next/font/google';
 import Layout from '../components/Layout';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const poppins = Poppins({
+// Display face for headings: a friendly, characterful grotesque
+const display = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-poppins',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-display',
 });
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
 });
 
 export const metadata = {
+  // Absolute base for Open Graph / social preview image URLs
+  metadataBase: new URL('https://abuhub.web.app'),
   title: 'Abuhub — Build Smarter. Grow Together.',
   description:
     'Abuhub is a technology, data and innovation hub helping ambitious businesses ship modern web & mobile products, unlock AI, and scale with confidence.',
@@ -42,7 +45,7 @@ export const metadata = {
   openGraph: {
     title: 'Abuhub — Build Smarter. Grow Together.',
     description: 'Tech · Data · Innovation · Support — your partner for building digital solutions.',
-    url: 'https://abuhub.com',
+    url: 'https://abuhub.web.app',
     siteName: 'Abuhub',
     images: [
       {
@@ -61,8 +64,8 @@ export const metadata = {
  */
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
-      <body className="bg-ink-950 text-cream-100 font-inter">
+    <html lang="en" className={`${display.variable} ${inter.variable}`}>
+      <body className="bg-canvas text-ink-900 font-inter">
         <Layout>{children}</Layout>
         <ToastContainer
           position="bottom-right"
@@ -74,7 +77,7 @@ export default function RootLayout({ children }) {
           pauseOnFocusLoss
           draggable
           pauseOnHover
-          theme="colored"
+          theme="light"
         />
       </body>
     </html>

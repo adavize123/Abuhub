@@ -11,18 +11,19 @@ import { motion } from 'framer-motion';
 import { fetchBlogPosts } from '@/lib/api/client';
 import { useScrollAnimation } from '@/lib/hooks/useScrollAnimation';
 import TiltCard from '@/components/TiltCard';
+import { FileText } from 'lucide-react';
 
 function BlogPostSkeletonDark() {
   return (
     <div className="card-studio overflow-hidden animate-pulse">
-      <div className="h-48 bg-white/5" />
+      <div className="h-48 bg-canvas" />
       <div className="p-6">
-        <div className="h-5 w-24 bg-white/5 rounded-full mb-4" />
-        <div className="h-5 bg-white/5 rounded mb-2" />
-        <div className="h-5 bg-white/5 rounded w-3/4 mb-4" />
+        <div className="h-5 w-24 bg-canvas rounded-full mb-4" />
+        <div className="h-5 bg-canvas rounded mb-2" />
+        <div className="h-5 bg-canvas rounded w-3/4 mb-4" />
         <div className="space-y-2 mb-4">
-          <div className="h-3 bg-white/5 rounded" />
-          <div className="h-3 bg-white/5 rounded w-5/6" />
+          <div className="h-3 bg-canvas rounded" />
+          <div className="h-3 bg-canvas rounded w-5/6" />
         </div>
       </div>
     </div>
@@ -89,7 +90,7 @@ export default function BlogPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-white"
+              className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-ink-900"
             >
               Blog &amp; Insights
             </motion.h1>
@@ -97,7 +98,7 @@ export default function BlogPage() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.6 }}
-              className="text-white/70 text-lg"
+              className="text-ink-600 text-lg"
             >
               Practical articles on web, AI, data and building better digital products.
             </motion.p>
@@ -125,7 +126,7 @@ export default function BlogPage() {
                 className={`px-4 py-2 rounded-full transition-all duration-300 text-sm font-semibold border ${
                   selectedCategory === cat
                     ? 'bg-brand-gradient border-transparent text-white'
-                    : 'bg-white/5 border-white/10 text-cream-100/60 hover:text-white hover:border-white/25'
+                    : 'bg-canvas border-ink-100 text-ink-500 hover:text-ink-900 hover:border-ink-100'
                 }`}
               >
                 {cat === 'all' ? 'All Posts' : cat}
@@ -152,7 +153,7 @@ export default function BlogPage() {
           </div>
         ) : posts.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-cream-100/40 text-lg">No posts found in this category yet — check back soon.</p>
+            <p className="text-ink-400 text-lg">No posts found in this category yet — check back soon.</p>
           </div>
         ) : (
           <motion.div
@@ -164,11 +165,11 @@ export default function BlogPage() {
           >
             {posts.map((post) => (
               <motion.div key={post.id} variants={itemVariants}>
-                <Link href={`/blog/${post.slug || post.id}`}>
+                <Link href={`/blog/post?id=${encodeURIComponent(post.slug || post.id)}`}>
                   <TiltCard intensity={5}>
                     <div className="group card-studio card-studio-hover overflow-hidden h-full flex flex-col">
                       {post.imageUrl ? (
-                        <div className="relative h-48 overflow-hidden bg-white/5">
+                        <div className="relative h-48 overflow-hidden bg-canvas">
                           <motion.img
                             src={post.imageUrl}
                             alt={post.title}
@@ -178,8 +179,8 @@ export default function BlogPage() {
                           />
                         </div>
                       ) : (
-                        <div className="h-48 bg-gradient-to-br from-brand-900/60 to-ink-800 flex items-center justify-center text-4xl">
-                          📝
+                        <div className="h-48 bg-gradient-to-br from-brand-50 via-white to-sky-50 flex items-center justify-center">
+                          <FileText className="w-10 h-10 text-brand-500" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                       )}
 
@@ -187,17 +188,17 @@ export default function BlogPage() {
                         <div>
                           <span className="badge-studio mb-3 !py-1 !text-xs">{post.category}</span>
 
-                          <h3 className="text-xl font-bold font-poppins mt-3 mb-2 text-white group-hover:text-brand-300 transition-colors duration-300 line-clamp-2">
+                          <h3 className="text-xl font-bold font-poppins mt-3 mb-2 text-ink-900 group-hover:text-brand-700 transition-colors duration-300 line-clamp-2">
                             {post.title}
                           </h3>
 
-                          <p className="text-cream-100/55 text-sm mb-4 line-clamp-2">
+                          <p className="text-ink-500 text-sm mb-4 line-clamp-2">
                             {post.excerpt || post.content.substring(0, 100)}
                           </p>
                         </div>
 
                         <div>
-                          <div className="flex justify-between items-center pt-4 border-t border-white/10 text-xs text-cream-100/40">
+                          <div className="flex justify-between items-center pt-4 border-t border-ink-100 text-xs text-ink-400">
                             <span>{post.author || 'Abuhub'}</span>
                             <span>
                               {new Date(post.createdAt).toLocaleDateString('en-US', {
@@ -208,7 +209,7 @@ export default function BlogPage() {
                             </span>
                           </div>
 
-                          <div className="mt-4 text-brand-400 font-semibold flex items-center gap-2 text-sm">
+                          <div className="mt-4 text-brand-600 font-semibold flex items-center gap-2 text-sm">
                             Read More <span aria-hidden="true">→</span>
                           </div>
                         </div>

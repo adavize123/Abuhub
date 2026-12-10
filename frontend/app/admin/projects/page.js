@@ -41,6 +41,7 @@ function AdminProjectsContent() {
       solution: '',
       deliverables: '',
       coverImageUrl: '',
+      liveUrl: '',
       projectStatus: 'concept',
       publicationStatus: 'draft',
       isFeatured: false,
@@ -105,6 +106,7 @@ function AdminProjectsContent() {
     setValue('solution', project.solution || '');
     setValue('deliverables', project.deliverables || '');
     setValue('coverImageUrl', project.coverImageUrl || '');
+    setValue('liveUrl', project.liveUrl || '');
     setValue('projectStatus', project.projectStatus);
     setValue('publicationStatus', project.publicationStatus);
     setValue('isFeatured', project.isFeatured);
@@ -211,7 +213,12 @@ function AdminProjectsContent() {
 
                 <div>
                   <label className="label-studio">Cover Image URL</label>
-                  <input type="text" {...register('coverImageUrl')} placeholder="https://..." className="input-studio" />
+                  <input type="text" {...register('coverImageUrl')} placeholder="https://... or /images/projects/..." className="input-studio" />
+                </div>
+
+                <div>
+                  <label className="label-studio">Live Site URL</label>
+                  <input type="url" {...register('liveUrl')} placeholder="https://..." className="input-studio" />
                 </div>
 
                 <div>
@@ -319,7 +326,7 @@ function AdminProjectsContent() {
                       <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-cream-100/40">
                         <span>{project.projectStatus.replace('_', ' ')}</span>
                         {project.publicationStatus === 'published' && (
-                          <Link href={`/projects/${project.slug}`} className="text-brand-400 hover:text-brand-300">
+                          <Link href={`/projects/view?slug=${encodeURIComponent(project.slug)}`} className="text-brand-400 hover:text-brand-300">
                             View live →
                           </Link>
                         )}

@@ -18,7 +18,7 @@ export default function ImpactStrip() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative px-4 sm:px-6 lg:px-8 pb-4">
+    <div className="relative z-10 -mt-14 sm:-mt-16 px-4 sm:px-6 lg:px-8 pb-4">
       <motion.div
         initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -36,10 +36,10 @@ export default function ImpactStrip() {
             transition={{ delay: i * 0.08, duration: 0.5 }}
             className="card-studio p-5 sm:p-6 text-center"
           >
-            <p className="text-2xl sm:text-3xl font-bold font-poppins bg-gradient-to-r from-brand-300 to-cream-50 bg-clip-text text-transparent mb-1">
+            <p className="text-2xl sm:text-3xl font-bold font-poppins bg-gradient-to-r from-brand-600 to-ink-900 bg-clip-text text-transparent mb-1">
               {stat.value}
             </p>
-            <p className="text-cream-100/50 text-xs sm:text-sm font-medium">{stat.label}</p>
+            <p className="text-ink-500 text-xs sm:text-sm font-medium">{stat.label}</p>
           </motion.div>
         ))}
       </motion.div>

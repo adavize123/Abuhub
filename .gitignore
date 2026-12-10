@@ -38,3 +38,18 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pglite-debug.log
+**/functions/.env*
+
+# Local Firestore emulator data
+.emulator-data/
+
+# Per-project Firebase Functions config (holds production secrets)
+backend/.env.*
+!backend/.env.example

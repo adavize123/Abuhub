@@ -68,11 +68,11 @@ export default function SignupPage() {
       <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 w-full max-w-md">
         {/* Header */}
         <motion.div variants={itemVariants} className="text-center mb-8">
-          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-cream-50">
+          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-ink-100 bg-cream-50">
             <Image src="/images/logo.png" alt="Abuhub" fill className="object-cover" />
           </div>
-          <h1 className="text-4xl font-bold font-poppins mb-2 text-white">Create Account</h1>
-          <p className="text-cream-100/60">Join the Abuhub community</p>
+          <h1 className="text-4xl font-bold font-poppins mb-2 text-ink-900">Create Account</h1>
+          <p className="text-ink-500">Join the Abuhub community</p>
         </motion.div>
 
         {/* Form */}
@@ -167,15 +167,15 @@ export default function SignupPage() {
             <input
               type="checkbox"
               {...register('terms', { required: 'You must agree to the terms' })}
-              className="w-4 h-4 mt-1 rounded border border-white/20 accent-brand-500"
+              className="w-4 h-4 mt-1 rounded border border-ink-100 accent-brand-500"
             />
-            <span className="text-sm text-cream-100/60">
+            <span className="text-sm text-ink-500">
               I agree to the{' '}
-              <Link href="#" className="text-brand-400 hover:underline">
+              <Link href="#" className="text-brand-600 hover:underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link href="#" className="text-brand-400 hover:underline">
+              <Link href="#" className="text-brand-600 hover:underline">
                 Privacy Policy
               </Link>
             </span>
@@ -198,9 +198,9 @@ export default function SignupPage() {
         </motion.form>
 
         {/* Login Link */}
-        <motion.p variants={itemVariants} className="text-center mt-6 text-cream-100/60">
+        <motion.p variants={itemVariants} className="text-center mt-6 text-ink-500">
           Already have an account?{' '}
-          <Link href="/login" className="text-brand-400 hover:text-brand-300 font-semibold transition-colors">
+          <Link href="/login" className="text-brand-600 hover:text-brand-700 font-semibold transition-colors">
             Sign in
           </Link>
         </motion.p>

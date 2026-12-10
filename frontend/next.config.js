@@ -9,7 +9,12 @@ import path from 'path';
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
+  // Static export: `next build` writes plain HTML/JS/CSS to out/, which
+  // Firebase Hosting serves on the free Spark plan (no server needed).
+  output: 'export',
   images: {
+    // No image-optimization server in a static export
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -21,9 +26,10 @@ const nextConfig = {
       },
     ],
   },
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
-  },
+  // No `env` block needed: Next.js already auto-inlines any NEXT_PUBLIC_*
+  // variable from .env.local/.env.production — an explicit block here
+  // previously shadowed that with its own `||` fallback, which silently
+  // overrode an intentionally-empty production value back to localhost.
   webpack: (config) => {
     config.resolve.alias['@'] = path.resolve(process.cwd());
     return config;

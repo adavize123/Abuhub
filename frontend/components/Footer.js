@@ -49,8 +49,8 @@ export default function Footer() {
   };
 
   return (
-    <footer ref={ref} className="relative section-ink overflow-hidden">
-      <div className="grain-overlay" aria-hidden="true" />
+    <footer ref={ref} className="relative bg-ink-950 text-cream-100 overflow-hidden mt-8">
+      <div className="brand-blob w-[30rem] h-[30rem] bg-brand-600/10 -top-60 -right-40" aria-hidden="true" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <motion.div
           variants={containerVariants}
@@ -62,10 +62,10 @@ export default function Footer() {
           {/* Brand */}
           <motion.div variants={itemVariants} className="md:col-span-1">
             <Link href="/" className="flex items-center gap-3 mb-4 group">
-              <span className="relative w-11 h-11 rounded-xl overflow-hidden bg-cream-50 flex-shrink-0 shadow-card">
+              <span className="relative w-11 h-11 rounded-xl overflow-hidden bg-white flex-shrink-0">
                 <Image src="/images/logo.png" alt="Abuhub logo" fill sizes="44px" className="object-cover" />
               </span>
-              <span className="text-xl font-bold font-poppins text-cream-50">Abuhub</span>
+              <span className="text-xl font-bold font-display text-white">Abuhub</span>
             </Link>
             <p className="text-cream-100/60 text-sm leading-relaxed">
               Tech, data &amp; innovation hub — building digital solutions for businesses that
@@ -83,8 +83,7 @@ export default function Footer() {
                     href={link.href}
                     className="text-cream-100/60 hover:text-brand-400 transition-colors duration-300 inline-flex items-center gap-2 group text-sm"
                   >
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-                    {link.name}
+                                        {link.name}
                   </Link>
                 </li>
               ))}
@@ -113,7 +112,7 @@ export default function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-white/8 flex items-center justify-center text-cream-50 hover:bg-brand-gradient transition-all duration-300 text-sm font-semibold"
+                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-cream-50 hover:bg-brand-gradient transition-all duration-300 text-sm font-semibold"
                   title={social.name}
                   aria-label={`Visit our ${social.name}`}
                   variants={socialIconVariants}
@@ -142,7 +141,7 @@ export default function Footer() {
           </motion.div>
         </motion.div>
 
-        <div className="divider-fade-light mb-8" />
+        <div className="h-px bg-white/10 mb-8" />
 
         {/* Bottom Footer */}
         <motion.div
@@ -169,7 +168,7 @@ export default function Footer() {
 
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="px-3 py-2 bg-white/8 text-cream-50 rounded-md hover:bg-brand-gradient transition-all"
+              className="px-3 py-2 bg-white/10 text-cream-50 rounded-md hover:bg-brand-gradient transition-all"
               aria-label="Back to top"
             >
               ↑ Top

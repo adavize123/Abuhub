@@ -33,6 +33,8 @@ module.exports = {
           border: '#2a3447',
           'border-light': '#3a4457',
         },
+        /* v4 light canvas — warm off-white page background */
+        canvas: '#FAFAF7',
         /* Brand palette — derived from the ABUHUB logo (navy mark + green leaf on cream) */
         cream: {
           50: '#FFFFFF',
@@ -69,8 +71,11 @@ module.exports = {
         },
       },
       fontFamily: {
-        poppins: ['Poppins', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        // `font-poppins` is used across the codebase for headings; it now maps
+        // to the display face loaded in app/layout.js.
+        display: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'],
+        poppins: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'],
+        inter: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'brand-gradient': 'linear-gradient(135deg, #177C43 0%, #1F9954 45%, #63CC8B 100%)',

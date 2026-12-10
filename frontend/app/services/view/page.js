@@ -6,16 +6,19 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { fetchServiceById, fetchProjects } from '@/lib/api/client';
 import { getServiceIcon } from '@/lib/serviceIcons';
 import { toast } from 'react-toastify';
 
-export default function ServiceDetailPage() {
-  const params = useParams();
+function ServiceDetailPageContent() {
+  // Static export: the item comes from the query string (?slug= / ?id=),
+  // so new content works without rebuilding the site.
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get('id') };
   const [service, setService] = useState(null);
   const [relatedProjects, setRelatedProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,7 +61,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="min-h-screen pt-32 px-4">
         <div className="max-w-3xl mx-auto text-center py-20">
-          <h1 className="text-3xl font-bold mb-4 text-white font-poppins">Service Not Found</h1>
+          <h1 className="text-3xl font-bold mb-4 text-ink-900 font-poppins">Service Not Found</h1>
           <Link href="/#services" className="btn-pill-brand">
             Back to Services
           </Link>
@@ -75,13 +78,13 @@ export default function ServiceDetailPage() {
         <div className="hero-card max-w-5xl mx-auto py-16 sm:py-20 px-6 sm:px-10">
           <div className="grain-overlay" aria-hidden="true" />
           <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-6">
-              <ServiceIcon className="w-7 h-7 text-brand-400" strokeWidth={1.75} />
+            <div className="w-16 h-16 rounded-2xl bg-canvas border border-ink-100 flex items-center justify-center mb-6">
+              <ServiceIcon className="w-7 h-7 text-brand-600" strokeWidth={1.75} />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-white">
+            <h1 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-ink-900">
               {service.serviceName}
             </h1>
-            <p className="text-white/80 text-lg leading-relaxed max-w-2xl">{service.description}</p>
+            <p className="text-ink-600 text-lg leading-relaxed max-w-2xl">{service.description}</p>
           </div>
         </div>
       </section>
@@ -93,8 +96,8 @@ export default function ServiceDetailPage() {
           className="card-studio p-8 mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
         >
           <div>
-            <p className="text-cream-100/50 text-xs uppercase tracking-wider mb-1">Pricing</p>
-            <p className="text-white font-semibold text-lg">{service.pricing || 'Contact for pricing'}</p>
+            <p className="text-ink-500 text-xs uppercase tracking-wider mb-1">Pricing</p>
+            <p className="text-ink-900 font-semibold text-lg">{service.pricing || 'Contact for pricing'}</p>
           </div>
           <Link href="/#contact" className="btn-pill-brand inline-flex">
             Enquire About This Service
@@ -103,15 +106,15 @@ export default function ServiceDetailPage() {
 
         {relatedProjects.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <h2 className="text-xl font-bold font-poppins text-white mb-5">Related Work</h2>
+            <h2 className="text-xl font-bold font-poppins text-ink-900 mb-5">Related Work</h2>
             <div className="grid sm:grid-cols-2 gap-5">
               {relatedProjects.map((p) => (
-                <Link key={p.id} href={`/projects/${p.slug || p.id}`} className="group">
+                <Link key={p.id} href={`/projects/view?slug=${encodeURIComponent(p.slug || p.id)}`} className="group">
                   <div className="card-studio card-studio-hover p-5">
-                    <h3 className="font-semibold text-white group-hover:text-brand-300 transition-colors">
+                    <h3 className="font-semibold text-ink-900 group-hover:text-brand-700 transition-colors">
                       {p.title}
                     </h3>
-                    <p className="text-cream-100/55 text-sm mt-1 line-clamp-2">{p.summary}</p>
+                    <p className="text-ink-500 text-sm mt-1 line-clamp-2">{p.summary}</p>
                   </div>
                 </Link>
               ))}
@@ -126,5 +129,14 @@ export default function ServiceDetailPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+// useSearchParams needs a Suspense boundary in a statically exported page
+export default function ServiceDetailPage() {
+  return (
+    <Suspense fallback={null}>
+      <ServiceDetailPageContent />
+    </Suspense>
   );
 }

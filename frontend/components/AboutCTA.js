@@ -24,10 +24,10 @@ export default function AboutCTA() {
           className="relative z-10 max-w-2xl mx-auto"
         >
           <span className="badge-studio mb-6 inline-flex !pl-4">Let&apos;s talk</span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-poppins text-white mt-6 mb-5 leading-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-poppins text-ink-900 mt-6 mb-5 leading-tight">
             Want to work with us?
           </h2>
-          <p className="text-white/70 text-lg mb-10">
+          <p className="text-ink-600 text-lg mb-10">
             Tell us about your project and we&apos;ll get back to you within one business day.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -35,7 +35,7 @@ export default function AboutCTA() {
               <motion.button
                 whileHover={reduceMotion ? {} : { scale: 1.04 }}
                 whileTap={reduceMotion ? {} : { scale: 0.96 }}
-                className="btn-pill-solid w-full sm:w-auto"
+                className="btn-pill-brand w-full sm:w-auto"
               >
                 Get in Touch
               </motion.button>
@@ -44,7 +44,7 @@ export default function AboutCTA() {
               <motion.button
                 whileHover={reduceMotion ? {} : { scale: 1.03 }}
                 whileTap={reduceMotion ? {} : { scale: 0.96 }}
-                className="btn-pill-outline w-full sm:w-auto"
+                className="btn-pill-ghost w-full sm:w-auto"
               >
                 Create an Account
               </motion.button>

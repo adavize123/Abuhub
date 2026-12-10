@@ -9,10 +9,14 @@ import Navigation from './Navigation';
 import Footer from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { AuthProvider } from '../context/AuthContext';
 
 export default function Layout({ children }) {
   const [isClient, setIsClient] = useState(false);
+  const pathname = usePathname() || '/';
+  // Internal tools keep the original dark theme; the public site is light.
+  const isDarkArea = /^\/(admin|dashboard|profile)(\/|$)/.test(pathname);
 
   useEffect(() => {
     setIsClient(true);
@@ -31,7 +35,7 @@ export default function Layout({ children }) {
 
   return (
     <AuthProvider>
-      <div className="min-h-screen flex flex-col bg-canvas-gradient">
+      <div className={`min-h-screen flex flex-col ${isDarkArea ? 'theme-dark' : 'bg-canvas text-ink-900'}`}>
         {/* Skip link for keyboard users */}
         <a href="#main-content" className="skip-link">Skip to main content</a>
 
@@ -43,7 +47,7 @@ export default function Layout({ children }) {
           {isClient && (
             <AnimatePresence mode="wait">
               <motion.div
-                key={typeof window !== 'undefined' ? window.location.pathname : 'page'}
+                key={pathname}
                 variants={pageVariants}
                 initial="initial"
                 animate="animate"

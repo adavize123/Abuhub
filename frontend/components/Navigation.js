@@ -23,10 +23,11 @@ export default function Navigation() {
   const { isAuthenticated, user, logout, isLoading } = useAuth();
 
   const navLinks = [
-    { name: 'Services', href: '#services' },
+    { name: 'Services', href: '/#services' },
     { name: 'Projects', href: '/projects' },
     { name: 'About', href: '/about' },
     { name: 'Blog', href: '/blog' },
+    { name: 'Contact', href: '/#contact' },
   ];
 
   useEffect(() => {
@@ -87,10 +88,10 @@ export default function Navigation() {
       <nav role="navigation" aria-label="Main navigation" className="nav-flat">
         {/* Logo */}
         <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2.5 shrink-0 group">
-          <span className="relative w-7 h-7 rounded-lg overflow-hidden bg-cream-50 ring-1 ring-white/15 flex-shrink-0">
-            <Image src="/images/logo.png" alt="Abuhub" fill sizes="28px" className="object-cover" priority />
+          <span className="relative w-8 h-8 rounded-lg overflow-hidden bg-white ring-1 ring-ink-100 flex-shrink-0">
+            <Image src="/images/logo.png" alt="Abuhub" fill sizes="32px" className="object-cover" priority />
           </span>
-          <span className="text-[15px] font-bold font-poppins text-white tracking-tight">
+          <span className="text-lg font-bold font-display text-ink-900 tracking-tight">
             Abuhub
           </span>
         </Link>
@@ -101,10 +102,10 @@ export default function Navigation() {
             <Link
               key={link.href}
               href={link.href}
-              className="relative text-sm font-medium text-cream-100/55 hover:text-white transition-colors duration-200 group"
+              className="relative text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors duration-200 group"
             >
               {link.name}
-              <span className="absolute -bottom-1.5 left-0 right-0 h-px bg-white scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
+              <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-brand-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
             </Link>
           ))}
         </div>
@@ -115,11 +116,11 @@ export default function Navigation() {
             <>
               <Link
                 href="/login"
-                className="text-sm font-medium text-cream-100/55 hover:text-white transition-colors"
+                className="text-sm font-medium text-ink-600 hover:text-ink-900 transition-colors"
               >
                 Sign In
               </Link>
-              <Link href="/signup" className="btn-pill-solid !px-5 !py-2 text-sm">
+              <Link href="/signup" className="btn-pill-brand !px-5 !py-2.5 text-sm">
                 Start a project
               </Link>
             </>
@@ -127,14 +128,14 @@ export default function Navigation() {
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full hover:bg-white/5 transition-all"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-ink-100 bg-white hover:border-ink-200 transition-all"
                 aria-haspopup="true"
                 aria-expanded={isUserMenuOpen}
               >
                 <div className="w-7 h-7 rounded-full bg-brand-gradient flex items-center justify-center text-white font-semibold text-xs">
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
-                <span className="text-cream-100/70 text-sm font-medium">
+                <span className="text-ink-700 text-sm font-medium">
                   {user?.name?.split(' ')[0] || 'User'}
                 </span>
               </button>
@@ -146,23 +147,23 @@ export default function Navigation() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute right-0 mt-3 w-52 bg-ink-900 rounded-2xl border border-white/10 overflow-hidden shadow-2xl"
+                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-ink-100 overflow-hidden shadow-soft"
                   >
-                    <div className="px-4 py-3 border-b border-white/10">
-                      <p className="text-white font-semibold text-sm">{user?.name}</p>
-                      <p className="text-cream-100/40 text-xs">{user?.email}</p>
+                    <div className="px-4 py-3 border-b border-ink-100">
+                      <p className="text-ink-900 font-semibold text-sm">{user?.name}</p>
+                      <p className="text-ink-400 text-xs truncate">{user?.email}</p>
                     </div>
                     <div className="py-2">
                       <Link
                         href="/dashboard"
-                        className="block px-4 py-2 text-cream-100/70 hover:text-brand-300 hover:bg-white/5 transition-all text-sm"
+                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Dashboard
                       </Link>
                       <Link
                         href="/profile"
-                        className="block px-4 py-2 text-cream-100/70 hover:text-brand-300 hover:bg-white/5 transition-all text-sm"
+                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Profile
@@ -170,17 +171,17 @@ export default function Navigation() {
                       {String(user?.role || '').toLowerCase() === 'admin' && (
                         <Link
                           href="/admin"
-                          className="block px-4 py-2 text-cream-100/70 hover:text-brand-300 hover:bg-white/5 transition-all text-sm"
+                          className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Admin Panel
                         </Link>
                       )}
                     </div>
-                    <div className="border-t border-white/10 py-2">
+                    <div className="border-t border-ink-100 py-2">
                       <button
                         onClick={handleLogout}
-                        className="w-full text-left px-4 py-2 text-red-400 hover:bg-white/5 transition-all text-sm"
+                        className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition-all text-sm"
                       >
                         Logout
                       </button>
@@ -200,9 +201,9 @@ export default function Navigation() {
           aria-controls="mobile-menu"
           aria-label="Toggle navigation menu"
         >
-          <span className={`h-0.5 w-5 bg-white transition-transform duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
-          <span className={`h-0.5 w-5 bg-white transition-opacity duration-300 ${isOpen ? 'opacity-0' : ''}`} />
-          <span className={`h-0.5 w-5 bg-white transition-transform duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+          <span className={`h-0.5 w-5 bg-ink-900 transition-transform duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
+          <span className={`h-0.5 w-5 bg-ink-900 transition-opacity duration-300 ${isOpen ? 'opacity-0' : ''}`} />
+          <span className={`h-0.5 w-5 bg-ink-900 transition-transform duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
         </button>
       </nav>
 
@@ -214,32 +215,32 @@ export default function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-ink-950/98 border-b border-white/10 backdrop-blur-2xl overflow-hidden"
+            className="md:hidden bg-white/95 border-b border-ink-100 backdrop-blur-2xl shadow-soft overflow-hidden"
           >
             <div className="p-4 space-y-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="block px-3 py-2.5 text-cream-100/80 hover:text-white rounded-xl hover:bg-white/5 transition-all font-medium"
+                  className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all font-medium"
                   onClick={() => setIsOpen(false)}
                 >
                   {link.name}
                 </Link>
               ))}
-              <div className="border-t border-white/10 pt-3 mt-3 space-y-2">
+              <div className="border-t border-ink-100 pt-3 mt-3 space-y-2">
                 {!isLoading && !isAuthenticated ? (
                   <>
                     <Link
                       href="/login"
-                      className="block px-3 py-2.5 text-cream-100/80 hover:text-white rounded-xl hover:bg-white/5 transition-all font-medium"
+                      className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all font-medium"
                       onClick={() => setIsOpen(false)}
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/signup"
-                      className="block px-4 py-3 btn-pill-solid text-center"
+                      className="flex w-full px-4 py-3 btn-pill-brand"
                       onClick={() => setIsOpen(false)}
                     >
                       Start a project
@@ -249,14 +250,14 @@ export default function Navigation() {
                   <>
                     <Link
                       href="/dashboard"
-                      className="block px-3 py-2.5 text-cream-100/80 hover:text-white rounded-xl hover:bg-white/5 transition-all"
+                      className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all"
                       onClick={() => setIsOpen(false)}
                     >
                       Dashboard
                     </Link>
                     <Link
                       href="/profile"
-                      className="block px-3 py-2.5 text-cream-100/80 hover:text-white rounded-xl hover:bg-white/5 transition-all"
+                      className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all"
                       onClick={() => setIsOpen(false)}
                     >
                       Profile
@@ -264,7 +265,7 @@ export default function Navigation() {
                     {String(user?.role || '').toLowerCase() === 'admin' && (
                       <Link
                         href="/admin"
-                        className="block px-3 py-2.5 text-cream-100/80 hover:text-white rounded-xl hover:bg-white/5 transition-all"
+                        className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all"
                         onClick={() => setIsOpen(false)}
                       >
                         Admin Panel
@@ -275,7 +276,7 @@ export default function Navigation() {
                         handleLogout();
                         setIsOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2.5 text-red-400 rounded-xl hover:bg-white/5 transition-all"
+                      className="w-full text-left px-3 py-2.5 text-red-600 rounded-xl hover:bg-red-50 transition-all"
                     >
                       Logout
                     </button>
@@ -295,7 +296,7 @@ export default function Navigation() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-950/40 backdrop-blur-sm px-4"
             onClick={() => setShowLogoutPrompt(false)}
             role="dialog"
             aria-modal="true"
@@ -309,17 +310,17 @@ export default function Navigation() {
               onClick={(e) => e.stopPropagation()}
               className="card-studio w-full max-w-sm p-6 sm:p-7 text-center"
             >
-              <div className="w-12 h-12 rounded-full bg-brand-500/15 border border-brand-400/30 flex items-center justify-center mx-auto mb-4">
+              <div className="w-12 h-12 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl" aria-hidden="true">👋</span>
               </div>
-              <h2 id="logout-prompt-title" className="text-lg font-bold font-poppins text-white mb-2">
+              <h2 id="logout-prompt-title" className="text-lg font-bold font-display text-ink-900 mb-2">
                 Heading back home?
               </h2>
-              <p className="text-cream-100/60 text-sm mb-6">
+              <p className="text-ink-500 text-sm mb-6">
                 Would you like to log out of your Abuhub account, {user?.name?.split(' ')[0] || 'friend'}, or stay signed in?
               </p>
               <div className="flex flex-col gap-2.5">
-                <button onClick={confirmLogoutAndGoHome} className="btn-pill-ghost w-full !border-red-500/30 !text-red-400 hover:!bg-red-500/10">
+                <button onClick={confirmLogoutAndGoHome} className="btn-pill-ghost w-full !border-red-200 !text-red-600 hover:!bg-red-50">
                   Log out
                 </button>
                 <button onClick={stayLoggedInAndGoHome} className="btn-pill-solid w-full">

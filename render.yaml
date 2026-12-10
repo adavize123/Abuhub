@@ -1,0 +1,30 @@
+# Render Blueprint — the Abuhub backend API (Express + Firestore).
+# Render: New → Blueprint → pick this repo. Secrets are added in the
+# Render dashboard (see the note under envVars) and never stored in git.
+services:
+  - type: web
+    name: abuhub-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: GOOGLE_CLOUD_PROJECT
+        value: abuhub
+      # The service-account key is uploaded as a Render "Secret File" named
+      # abuhub-key.json; Render mounts secret files at /etc/secrets/<name>.
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/abuhub-key.json
+      - key: FRONTEND_URL
+        value: https://abuhub.web.app
+      - key: CORS_ORIGINS
+        value: https://abuhub.web.app,https://abuhub.firebaseapp.com
+      - key: API_URL
+        value: https://abuhub-api.onrender.com
+      # Secrets (JWT, SMTP, Cloudinary, captcha…) are NOT listed here: paste
+      # backend/.env.render into Environment → "Add from .env" in the dashboard.

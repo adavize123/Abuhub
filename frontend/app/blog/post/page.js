@@ -5,15 +5,18 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { fetchBlogPostById } from '@/lib/api/client';
 import { toast } from 'react-toastify';
 
-export default function BlogPostPage() {
-  const params = useParams();
+function BlogPostPageContent() {
+  // Static export: the item comes from the query string (?slug= / ?id=),
+  // so new content works without rebuilding the site.
+  const searchParams = useSearchParams();
+  const params = { id: searchParams.get('id') || searchParams.get('slug') };
   const [post, setPost] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -52,8 +55,8 @@ export default function BlogPostPage() {
     return (
       <div className="min-h-screen pt-32 px-4">
         <div className="max-w-3xl mx-auto text-center py-20">
-          <h1 className="text-3xl font-bold mb-4 text-white font-poppins">Post Not Found</h1>
-          <p className="text-cream-100/60 mb-8">The post you&apos;re looking for doesn&apos;t exist.</p>
+          <h1 className="text-3xl font-bold mb-4 text-ink-900 font-poppins">Post Not Found</h1>
+          <p className="text-ink-500 mb-8">The post you&apos;re looking for doesn&apos;t exist.</p>
           <Link href="/blog" className="btn-pill-brand">
             Back to Blog
           </Link>
@@ -83,9 +86,9 @@ export default function BlogPostPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-8">
           <span className="badge-studio mb-4">{post.category}</span>
 
-          <h1 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-white">{post.title}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">{post.title}</h1>
 
-          <div className="flex flex-wrap items-center gap-6 text-cream-100/40 text-sm">
+          <div className="flex flex-wrap items-center gap-6 text-ink-400 text-sm">
             <span>By {post.author || 'Abuhub Team'}</span>
             <span>
               {new Date(post.createdAt).toLocaleDateString('en-US', {
@@ -109,7 +112,7 @@ export default function BlogPostPage() {
           className="prose prose-invert max-w-none mb-12"
         >
           <div
-            className="text-cream-100/80 leading-relaxed text-lg space-y-4"
+            className="text-ink-600 leading-relaxed text-lg space-y-4"
             dangerouslySetInnerHTML={{
               __html: post.content
                 .split('\n')
@@ -125,12 +128,12 @@ export default function BlogPostPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-wrap gap-2 mb-12 pt-8 border-t border-white/10"
+            className="flex flex-wrap gap-2 mb-12 pt-8 border-t border-ink-100"
           >
             {post.tags.map((tag, index) => (
               <span
                 key={index}
-                className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-cream-100/70 text-sm hover:border-brand-400/40 hover:text-brand-300 transition-colors cursor-pointer"
+                className="px-3 py-1 rounded-full bg-canvas border border-ink-100 text-ink-600 text-sm hover:border-brand-200 hover:text-brand-700 transition-colors cursor-pointer"
               >
                 #{tag}
               </span>
@@ -149,12 +152,12 @@ export default function BlogPostPage() {
       {/* Related Posts Section */}
       <div className="py-12 mt-4 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold font-poppins mb-8 text-white">More Articles</h2>
+          <h2 className="text-2xl font-bold font-poppins mb-8 text-ink-900">More Articles</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2].map((i) => (
               <Link key={i} href="/blog" className="group">
                 <div className="card-studio card-studio-hover p-6">
-                  <h3 className="font-semibold text-cream-100/80 group-hover:text-brand-300 transition-colors">
+                  <h3 className="font-semibold text-ink-600 group-hover:text-brand-700 transition-colors">
                     Read more from our blog →
                   </h3>
                 </div>
@@ -164,5 +167,14 @@ export default function BlogPostPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// useSearchParams needs a Suspense boundary in a statically exported page
+export default function BlogPostPage() {
+  return (
+    <Suspense fallback={null}>
+      <BlogPostPageContent />
+    </Suspense>
   );
 }

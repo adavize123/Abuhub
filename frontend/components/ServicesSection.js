@@ -1,6 +1,6 @@
 /**
  * Services Section Component
- * Dark glass cards with interactive tilt, on the studio canvas
+ * Light cards with interactive tilt
  */
 
 "use client";
@@ -16,13 +16,13 @@ import TiltCard from './TiltCard';
 function ServiceCardSkeletonDark() {
   return (
     <div className="card-studio p-8 animate-pulse">
-      <div className="w-16 h-16 rounded-2xl bg-white/5 mb-6" />
-      <div className="h-5 bg-white/5 rounded mb-3 w-2/3" />
+      <div className="w-16 h-16 rounded-2xl bg-canvas mb-6" />
+      <div className="h-5 bg-canvas rounded mb-3 w-2/3" />
       <div className="space-y-2 mb-6">
-        <div className="h-3 bg-white/5 rounded" />
-        <div className="h-3 bg-white/5 rounded w-5/6" />
+        <div className="h-3 bg-canvas rounded" />
+        <div className="h-3 bg-canvas rounded w-5/6" />
       </div>
-      <div className="h-4 bg-white/5 rounded w-1/3" />
+      <div className="h-4 bg-canvas rounded w-1/3" />
     </div>
   );
 }
@@ -82,10 +82,10 @@ export default function ServicesSection() {
           className="mb-16 max-w-2xl"
         >
           <span className="eyebrow-studio">What we do</span>
-          <h2 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-white">
+          <h2 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">
             Services built to move your business forward
           </h2>
-          <p className="text-cream-100/60 text-lg">
+          <p className="text-ink-500 text-lg">
             From first sketch to shipped product — full-stack digital solutions, backed by
             data and delivered with real business context.
           </p>
@@ -113,36 +113,36 @@ export default function ServicesSection() {
                 <TiltCard intensity={6} className="h-full">
                   <div className="card-studio card-studio-hover p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer">
                     {/* Icon */}
-                    <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6 group-hover:bg-brand-500/10 group-hover:border-brand-400/30 transition-colors duration-300">
+                    <div className="w-14 h-14 rounded-2xl bg-canvas border border-ink-100 flex items-center justify-center mb-6 group-hover:bg-brand-50 group-hover:border-brand-200 transition-colors duration-300">
                       <motion.div
                         aria-hidden="true"
                         animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
                         transition={reduceMotion ? undefined : { duration: 3, repeat: Infinity, delay: index * 0.15 }}
                       >
-                        <ServiceIcon className="w-6 h-6 text-brand-400" strokeWidth={1.75} />
+                        <ServiceIcon className="w-6 h-6 text-brand-600" strokeWidth={1.75} />
                       </motion.div>
                     </div>
 
                     {/* Content */}
                     <div className="flex-1">
-                      <Link href={`/services/${service.id}`}>
-                        <h3 className="text-xl font-bold font-poppins mb-3 text-white group-hover:text-brand-300 transition-colors duration-300">
+                      <Link href={`/services/view?id=${encodeURIComponent(service.id)}`}>
+                        <h3 className="text-xl font-bold font-poppins mb-3 text-ink-900 group-hover:text-brand-700 transition-colors duration-300">
                           {service.serviceName}
                         </h3>
                       </Link>
-                      <p className="text-cream-100/55 mb-6 line-clamp-3 leading-relaxed">
+                      <p className="text-ink-500 mb-6 line-clamp-3 leading-relaxed">
                         {service.shortDescription || service.description}
                       </p>
                     </div>
 
                     {/* Footer */}
-                    <div className="flex justify-between items-center pt-5 border-t border-white/10">
-                      <span className="text-brand-400 font-semibold text-sm">
+                    <div className="flex justify-between items-center pt-5 border-t border-ink-100">
+                      <span className="text-brand-600 font-semibold text-sm">
                         {service.pricing || 'Contact for pricing'}
                       </span>
                       <Link href="#contact">
                         <motion.span
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 text-white text-sm font-semibold group-hover:bg-brand-gradient transition-all duration-300"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-50 text-brand-700 text-sm font-semibold group-hover:bg-brand-600 group-hover:text-white transition-all duration-300"
                           whileHover={reduceMotion ? {} : { x: 3 }}
                           whileTap={reduceMotion ? {} : { scale: 0.97 }}
                           aria-label={`Enquire about ${service.serviceName}`}

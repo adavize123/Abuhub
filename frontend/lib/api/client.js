@@ -5,7 +5,10 @@
 
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+// `??` (not `||`) on purpose: an explicitly empty string in production means
+// "same-origin, let Firebase Hosting's /api/** rewrite handle it" — `||`
+// would treat that empty string as falsy and wrongly fall back to localhost.
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 /**
  * Create Axios instance with default configuration

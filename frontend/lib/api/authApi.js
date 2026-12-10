@@ -5,7 +5,8 @@
 
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+// See lib/api/client.js for why this is `??` and not `||`.
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 const createAuthClient = () => {
   const client = axios.create({

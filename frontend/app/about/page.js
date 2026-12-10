@@ -24,10 +24,10 @@ export default function AboutPage() {
           <div className="grain-overlay" aria-hidden="true" />
           <div className="relative max-w-2xl">
             <span className="badge-studio mb-4 inline-flex">About Abuhub</span>
-            <h1 className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-white">
+            <h1 className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-ink-900">
               Build Smarter. Grow Together.
             </h1>
-            <p className="text-white/70 text-lg">
+            <p className="text-ink-600 text-lg">
               We&apos;re an independent technology, data &amp; innovation hub — we design
               and engineer web, mobile and AI products, then stay on as a hands-on growth
               partner for the businesses and organizations we work with.

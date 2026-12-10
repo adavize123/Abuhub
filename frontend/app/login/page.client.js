@@ -69,11 +69,11 @@ export default function LoginPageClient() {
       <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 w-full max-w-md">
         {/* Header */}
         <motion.div variants={itemVariants} className="text-center mb-8">
-          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-cream-50">
+          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-ink-100 bg-cream-50">
             <Image src="/images/logo.png" alt="Abuhub" fill className="object-cover" />
           </div>
-          <h1 className="text-4xl font-bold font-poppins mb-2 text-white">Welcome Back</h1>
-          <p className="text-cream-100/60">Sign in to your Abuhub account</p>
+          <h1 className="text-4xl font-bold font-poppins mb-2 text-ink-900">Welcome Back</h1>
+          <p className="text-ink-500">Sign in to your Abuhub account</p>
         </motion.div>
 
         {/* Form */}
@@ -129,10 +129,10 @@ export default function LoginPageClient() {
             className="flex justify-between items-center"
           >
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="w-4 h-4 rounded border border-white/20 accent-brand-500" />
-              <span className="text-sm text-cream-100/60">Remember me</span>
+              <input type="checkbox" className="w-4 h-4 rounded border border-ink-100 accent-brand-500" />
+              <span className="text-sm text-ink-500">Remember me</span>
             </label>
-            <Link href="#" className="text-sm text-brand-400 hover:text-brand-300 transition-colors font-medium">
+            <Link href="#" className="text-sm text-brand-600 hover:text-brand-700 transition-colors font-medium">
               Forgot password?
             </Link>
           </motion.div>
@@ -153,9 +153,9 @@ export default function LoginPageClient() {
         </motion.form>
 
         {/* Sign Up Link */}
-        <motion.p variants={itemVariants} className="text-center mt-6 text-cream-100/60">
+        <motion.p variants={itemVariants} className="text-center mt-6 text-ink-500">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-brand-400 hover:text-brand-300 font-semibold transition-colors">
+          <Link href="/signup" className="text-brand-600 hover:text-brand-700 font-semibold transition-colors">
             Sign up
           </Link>
         </motion.p>

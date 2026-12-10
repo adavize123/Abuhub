@@ -1,647 +1,406 @@
 /**
- * Global Tailwind CSS
- * Base styles and global utilities
+ * Global Styles — Abuhub design system (v4, light)
+ *
+ * The public site is light: warm off-white canvas, white cards, navy "ink"
+ * text and the leaf-green brand accent from the logo. Inspired by modern
+ * agency sites (generous whitespace, big rounded cards, pill buttons,
+ * uppercase eyebrows above every section heading).
+ *
+ * Admin, dashboard and profile pages are wrapped in `.theme-dark` by
+ * components/Layout.js and keep the original dark look via the overrides at
+ * the bottom of this file, so the same class names work in both themes.
  */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Base Styles */
-* {
-  @apply m-0 p-0 box-border;
-}
+/* ============================================================
+   BASE
+   ============================================================ */
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* in-page anchors clear the fixed nav */
 }
 
 body {
-  @apply bg-dark-bg text-white;
-  font-family: var(--font-inter);
+  @apply bg-canvas text-ink-900 antialiased;
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-poppins);
-  @apply font-bold;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+  @apply font-bold tracking-tight;
 }
 
-/* Glass Morphism Effect */
-.glassmorphism {
-  @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl;
+::selection {
+  @apply bg-brand-200 text-ink-900;
 }
 
-/* Gradient Text */
-.gradient-text {
-  @apply bg-gradient-to-r from-accent-cyan via-accent-purple to-primary-600;
-  @apply bg-clip-text text-transparent;
-}
-
-/* Button Styles */
-.btn-primary {
-  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
-  @apply bg-gradient-to-r from-accent-cyan to-accent-purple;
-  @apply hover:scale-105 hover:shadow-lg hover:shadow-accent-cyan/50;
-  @apply text-dark-bg;
-  @apply active:scale-95 active:shadow-md;
-  @apply focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2 focus:ring-offset-dark-bg;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
-}
-
-.btn-primary:active::before {
-  width: 300px;
-  height: 300px;
-}
-
-.btn-secondary {
-  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
-  @apply border-2 border-accent-cyan;
-  @apply hover:bg-accent-cyan hover:text-dark-bg;
-  @apply active:scale-95;
-  @apply focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2 focus:ring-offset-dark-bg;
-}
-
-.btn-secondary-purple {
-  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
-  @apply border-2 border-accent-purple;
-  @apply hover:bg-accent-purple;
-  @apply active:scale-95;
-  @apply focus:outline-none focus:ring-2 focus:ring-accent-purple focus:ring-offset-2 focus:ring-offset-dark-bg;
-}
-
-/* Card Hover Effects */
-.card-hover {
-  @apply transition-all duration-300;
-  @apply hover:scale-105 hover:shadow-2xl hover:shadow-accent-purple/20;
-}
-
-/* Input Styles */
-input,
-textarea,
-select {
-  @apply bg-dark-surface/50 border border-dark-border rounded-lg;
-  @apply px-4 py-2 text-white;
-  @apply placeholder-white/40;
-  @apply transition-all duration-300;
-  position: relative;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  @apply outline-none border-accent-cyan;
-  @apply ring-2 ring-accent-cyan/20;
-  @apply bg-dark-surface/80;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(138, 43, 226, 0.05);
-}
-
-/* Visible focus for keyboard users */
 :focus-visible {
-  outline: 3px solid rgba(0, 240, 255, 0.18);
+  outline: 3px solid rgba(31, 153, 84, 0.35);
   outline-offset: 3px;
 }
 
-input::placeholder {
-  @apply text-white/40 transition-opacity duration-300;
+/* Default form fields (light) */
+input, textarea, select {
+  @apply bg-white border border-ink-100 rounded-xl px-4 py-2 text-ink-900 placeholder-ink-300 transition-all duration-200;
+}
+input:focus, textarea:focus, select:focus {
+  @apply outline-none border-brand-400 ring-4 ring-brand-100;
 }
 
-input:focus::placeholder {
-  @apply text-white/60;
-}
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { @apply bg-canvas; }
+::-webkit-scrollbar-thumb { @apply bg-ink-200 rounded-full; }
+::-webkit-scrollbar-thumb:hover { @apply bg-brand-400; }
 
-/* Form animations */
-input:invalid:not(:placeholder-shown),
-textarea:invalid:not(:placeholder-shown) {
-  @apply border-red-500/50;
-  animation: shake 0.3s ease-in-out;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
-/* Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-dark-bg;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-accent-purple rounded-full transition-colors duration-300;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-accent-cyan;
-}
-
-/* Custom Cursor */
-/* Custom Cursor (opt-in) - apply by adding `custom-cursor` class to body or a container */
-.custom-cursor * {
-  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="%2300f0ff" opacity="0.6"/><circle cx="16" cy="16" r="10" fill="none" stroke="%238a2be2" stroke-width="1" opacity="0.3"/></svg>') 16 16, auto;
-}
-
-.custom-cursor a,
-.custom-cursor button {
-  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="%2300f0ff" opacity="0.8"/><circle cx="16" cy="16" r="12" fill="none" stroke="%238a2be2" stroke-width="1.5" opacity="0.5"/></svg>') 16 16, pointer;
-}
-
-/* Skip link (visually hidden until focused) */
-.skip-link {
-  @apply sr-only;
-}
-.skip-link:focus:not(:focus-visible) {
-  @apply sr-only;
-}
-.skip-link:focus:focus-visible {
-  @apply not-sr-only fixed top-4 left-4 z-50 bg-dark-surface/90 text-white px-4 py-2 rounded-md shadow-lg;
-}
-
-/* Animation Classes */
-.fade-in {
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-.slide-up {
-  animation: slideUp 0.6s ease-out;
-}
-
-.slide-in {
-  animation: slideIn 0.6s ease-out;
-}
-
-.page-transition-in {
-  animation: pageTransitionIn 0.5s ease-out;
-}
-
-.page-transition-out {
-  animation: pageTransitionOut 0.5s ease-in;
-}
-
-.loading-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  background-size: 1000px 100%;
-  animation: shimmer 2s infinite;
-}
-
-.pulse-ring {
-  animation: pulse-ring 2s infinite;
-}
-
-.float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.glow {
-  animation: glow 3s ease-in-out infinite;
-}
-
-.spin-slow {
-  animation: spin-slow 4s linear infinite;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateX(-30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-/* New Animation Keyframes */
-@keyframes pageTransitionIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pageTransitionOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
-  }
-  100% {
-    background-position: 1000px 0;
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(0, 240, 255, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0);
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes glow {
-  0%, 100% {
-    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-  }
-  50% {
-    text-shadow: 0 0 20px rgba(138, 43, 226, 0.8), 0 0 30px rgba(0, 240, 255, 0.6);
-  }
-}
-
-@keyframes wave {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Respect reduced motion preference for accessibility */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  /* Disable custom cursor when reduced motion requested */
-  .custom-cursor * {
-    cursor: default !important;
-  }
-}
-
-/* Responsive Utilities */
-@media (max-width: 768px) {
-  body {
-    font-size: 14px;
-  }
-
-  h1 {
-    @apply text-3xl;
-  }
-
-  h2 {
-    @apply text-2xl;
-  }
+.skip-link { @apply sr-only; }
+.skip-link:focus-visible {
+  @apply not-sr-only fixed top-4 left-4 z-[60] bg-ink-900 text-white px-4 py-2 rounded-full shadow-lg;
 }
 
 /* ============================================================
-   BRAND DESIGN SYSTEM — light "cream / ink / green" theme
-   Used across the public marketing site (home, blog, auth).
-   Admin/dashboard keep the original dark theme above untouched.
+   LAYOUT HELPERS
    ============================================================ */
 
-.site-light {
-  @apply bg-cream-200 text-ink-900;
+.section { @apply py-20 sm:py-28; }
+.section-white { @apply bg-white; }
+.section-tint { @apply bg-brand-50/60; }
+.container-site { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+
+/* Uppercase label above a section heading */
+.eyebrow-studio {
+  @apply inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-brand-600;
+}
+.eyebrow-studio::before {
+  content: '';
+  @apply inline-block w-6 h-px bg-brand-500;
 }
 
-.section-cream {
-  @apply bg-cream-200;
+/* Big section headline */
+.heading-xl {
+  @apply text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-900 leading-[1.05];
+}
+.heading-lg {
+  @apply text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink-900 leading-[1.1];
+}
+.lead {
+  @apply text-base sm:text-lg text-ink-500 leading-relaxed;
 }
 
-.section-cream-alt {
-  @apply bg-cream-100;
+/* Highlighted word in a headline: green with a soft marker underline */
+.highlight {
+  @apply relative inline-block text-brand-600;
+  background-image: linear-gradient(transparent 68%, rgba(99, 204, 139, 0.28) 68%);
 }
 
-.section-ink {
-  @apply bg-canvas-gradient text-cream-100;
+.studio-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(10, 17, 32, 0.12), transparent);
 }
 
-/* Gradient brand text: navy fading into the leaf green */
-.brand-text {
-  @apply bg-gradient-to-r from-ink-900 via-brand-700 to-brand-500 bg-clip-text text-transparent;
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+.nav-flat {
+  @apply flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16 sm:h-[4.5rem];
+  @apply bg-white/80 backdrop-blur-xl border-b border-ink-100/70;
 }
 
-/* Subtle animated gradient for hero headline accents */
-.brand-text-animated {
-  @apply bg-gradient-to-r from-ink-900 via-brand-600 to-brand-400 bg-clip-text text-transparent bg-[length:200%_auto];
-  animation: gradientPan 6s ease infinite;
+/* ============================================================
+   BADGES & CHIPS
+   ============================================================ */
+
+.badge-studio {
+  @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold;
+  @apply bg-white text-ink-700 border border-ink-100 shadow-sm;
 }
 
-.badge-brand {
-  @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs sm:text-sm font-semibold tracking-wide;
+.pill-chip-muted {
+  @apply inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold;
+  @apply bg-white border border-ink-100 text-ink-600 transition-all duration-200;
+  @apply hover:border-brand-300 hover:text-brand-700 hover:-translate-y-0.5;
 }
 
-.badge-ink {
-  @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-cream-100 text-xs sm:text-sm font-semibold tracking-wide backdrop-blur-sm;
+.trust-badge {
+  @apply inline-flex items-center gap-2 text-sm font-medium text-ink-600;
 }
 
-/* Primary CTA — leaf-green gradient */
-.btn-brand {
-  @apply relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white;
-  @apply bg-brand-gradient bg-[length:160%_auto] transition-all duration-300;
-  @apply shadow-brand-glow hover:shadow-[0_16px_50px_-8px_rgba(31,153,84,0.6)] hover:bg-right;
-  @apply active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-200;
+/* ============================================================
+   BUTTONS — all pill-shaped
+   ============================================================ */
+
+/* Primary: solid leaf green */
+.btn-pill-brand {
+  @apply relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white;
+  @apply bg-brand-600 shadow-brand-glow transition-all duration-300;
+  @apply hover:bg-brand-700 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-10px_rgba(23,124,67,0.55)] active:translate-y-0 active:scale-[0.98];
+  @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200;
+  @apply disabled:opacity-60 disabled:pointer-events-none;
 }
 
-/* Secondary CTA — outlined ink */
-.btn-outline {
-  @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold;
-  @apply border-2 border-ink-900 text-ink-900 transition-all duration-300;
-  @apply hover:bg-ink-900 hover:text-cream-100 active:scale-[0.97];
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-700 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-200;
+/* Strong secondary: solid navy */
+.btn-pill-solid {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white;
+  @apply bg-ink-900 transition-all duration-300;
+  @apply hover:bg-ink-800 hover:-translate-y-0.5 hover:shadow-ink-glow active:translate-y-0 active:scale-[0.98];
+  @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-ink-200;
 }
 
-/* Ghost CTA — for use on dark ink sections */
-.btn-ghost-light {
-  @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold;
-  @apply border-2 border-white/25 text-cream-50 transition-all duration-300;
-  @apply hover:bg-white hover:text-ink-900 active:scale-[0.97];
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900;
+/* Quiet secondary: outlined */
+.btn-pill-ghost {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-ink-900;
+  @apply bg-white border border-ink-200 transition-all duration-300;
+  @apply hover:border-ink-900 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98];
+  @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-ink-100;
 }
 
-/* Card surface for the light theme */
-.card-brand {
-  @apply bg-white rounded-3xl border border-ink-100 shadow-card transition-all duration-300;
+/* For use on a dark band (e.g. the CTA section) */
+.btn-pill-outline {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white border border-white/30;
+  @apply transition-all duration-300 hover:bg-white hover:text-ink-900 active:scale-[0.98];
 }
 
-.card-brand-hover {
-  @apply hover:-translate-y-2 hover:shadow-soft hover:border-brand-200;
+/* ============================================================
+   CARDS
+   ============================================================ */
+
+.card-studio {
+  @apply relative bg-white border border-ink-100 rounded-3xl shadow-card transition-all duration-300;
+}
+.card-studio-hover {
+  @apply hover:-translate-y-1.5 hover:shadow-soft hover:border-brand-200;
 }
 
-/* Inputs for the light theme */
-.input-brand {
+/* Large rounded panel used for page headers and CTA blocks (light) */
+.hero-card {
+  @apply relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-white border border-ink-100 shadow-card;
+}
+
+/* Dark navy band — used sparingly for contrast (final CTA) */
+.band-ink {
+  @apply relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-ink-gradient text-white;
+}
+
+/* Decorative "device" mockup card in the hero */
+.mockup-card {
+  @apply absolute rounded-2xl border border-ink-100 bg-white shadow-soft;
+}
+.connector-dot {
+  @apply absolute w-2.5 h-2.5 rounded-full bg-brand-500 ring-4 ring-brand-100;
+}
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+
+.input-studio {
   @apply w-full px-4 py-3.5 bg-white border border-ink-100 rounded-xl text-ink-900 placeholder-ink-300;
-  @apply transition-all duration-300 focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100;
+  @apply transition-all duration-200 focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100;
 }
-
-.label-brand {
+.label-studio {
   @apply block text-sm font-semibold text-ink-700 mb-2;
 }
 
-/* Decorative blurred blob background elements */
+/* ============================================================
+   DECORATION
+   ============================================================ */
+
+/* Faint dot grid behind heroes */
+.dot-grid {
+  @apply pointer-events-none absolute inset-0;
+  background-image: radial-gradient(rgba(10, 17, 32, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Soft colour wash blobs */
 .brand-blob {
   @apply absolute rounded-full blur-3xl pointer-events-none;
   animation: blob 14s ease-in-out infinite;
 }
 
-/* Faint grain overlay for depth on ink sections */
-.grain-overlay {
-  @apply pointer-events-none absolute inset-0 bg-noise mix-blend-overlay opacity-60;
-}
+/* Kept as a no-op on light pages (was a grain texture on the dark theme) */
+.grain-overlay { @apply hidden; }
 
-.divider-fade {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(10, 17, 32, 0.12), transparent);
+.bg-wordmark {
+  @apply pointer-events-none select-none absolute inset-x-0 bottom-0 text-center leading-none font-bold text-ink-900/[0.035];
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(5rem, 18vw, 13rem);
+  transform: translateY(28%);
 }
-
-.divider-fade-light {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-}
-
-/* ============================================================
-   STUDIO DESIGN SYSTEM — bold dark-canvas "indie studio" theme
-   This supersedes the light theme above for the public site.
-   ============================================================ */
-
-.site-studio {
-  @apply bg-canvas-gradient text-cream-100;
-}
-
-/* Floating pill navigation */
-.pill-nav {
-  @apply flex items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full;
-  @apply bg-ink-900/70 border border-white/10 backdrop-blur-2xl;
-  @apply shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)];
-}
-
-/* Big rounded hero card — v3: a calm near-black surface with a faint corner
-   glow, not a loud saturated gradient block. Every page that reuses this
-   (blog/about/projects headers, contact panel, CTA bands) inherits the
-   restrained look from this one definition. */
-.hero-card {
-  @apply relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem] bg-studio-gradient border border-white/[0.06];
-}
-
-.hero-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: theme('backgroundImage.studio-gradient-soft');
-  pointer-events: none;
-}
-
-.badge-studio {
-  @apply inline-flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-semibold backdrop-blur-sm;
-}
-
-.avatar-stack {
-  @apply flex items-center -space-x-2;
-}
-
-.avatar-chip {
-  @apply w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-ink-900/80 flex items-center justify-center text-[10px] font-bold text-white shadow-sm;
-}
-
-/* Solid pill CTA — for use on the vivid gradient hero */
-.btn-pill-solid {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-ink-900 bg-cream-50;
-  @apply transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)] active:scale-95;
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700;
-}
-
-/* Outlined pill CTA — for use on the vivid gradient hero */
-.btn-pill-outline {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white border-2 border-white/30;
-  @apply transition-all duration-300 hover:bg-white hover:text-ink-900 hover:scale-[1.03] active:scale-95;
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700;
-}
-
-/* Green pill CTA — for use on the dark canvas (off the hero) */
-.btn-pill-brand {
-  @apply relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white;
-  @apply bg-brand-gradient bg-[length:160%_auto] transition-all duration-300;
-  @apply shadow-brand-glow hover:shadow-[0_16px_50px_-8px_rgba(31,153,84,0.6)] hover:bg-right hover:scale-[1.03] active:scale-95;
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
-}
-
-.btn-pill-ghost {
-  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-cream-100 border-2 border-white/15;
-  @apply transition-all duration-300 hover:border-white/40 hover:bg-white/5 hover:scale-[1.03] active:scale-95;
-}
-
-/* Dark glass card used across services/about/process/testimonials */
-.card-studio {
-  @apply relative bg-ink-900/50 border border-white/10 rounded-3xl backdrop-blur-sm transition-all duration-300;
-}
-
-.card-studio-hover {
-  @apply hover:-translate-y-2 hover:border-brand-400/40 hover:bg-ink-800/60 hover:shadow-[0_24px_60px_-20px_rgba(31,153,84,0.35)];
-}
-
-.input-studio {
-  @apply w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-cream-50 placeholder-cream-100/30;
-  @apply transition-all duration-300 focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/20;
-}
-
-.label-studio {
-  @apply block text-sm font-semibold text-cream-100/80 mb-2;
-}
-
-.eyebrow-studio {
-  @apply inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-brand-400;
-}
-
-/* Tilted collage tile */
-.tilt-tile {
-  @apply absolute rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-white/10;
-  animation: drift 7s ease-in-out infinite;
-}
+.light-sweep-layer { @apply hidden; }
 
 /* Marquee ticker */
 .marquee-row {
-  @apply flex items-center gap-8 whitespace-nowrap will-change-transform;
-  animation: marquee 26s linear infinite;
+  @apply flex items-center gap-4 whitespace-nowrap will-change-transform w-max;
+  animation: marquee 40s linear infinite;
 }
-
-.marquee-row:hover {
-  animation-play-state: paused;
-}
-
+.marquee-row:hover { animation-play-state: paused; }
 .marquee-mask {
   -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
 }
 
-.studio-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+/* Loading shimmer */
+.glassmorphism { @apply bg-white border border-ink-100 rounded-2xl; }
+.loading-shimmer {
+  background: linear-gradient(90deg, rgba(10,17,32,0) 0%, rgba(10,17,32,0.05) 50%, rgba(10,17,32,0) 100%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 20px) scale(0.94); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
 }
 
 /* ============================================================
-   V3 — restrained near-black system layered on top of "studio".
-   Inspired by logiaweb.net (floating mockups + dotted connectors +
-   giant background wordmark) and tryprofound.com/careers (minimal
-   flat nav, soft diagonal light-sweep, single sparse accent color).
-   Nothing below removes the classes above — admin and earlier pages
-   keep working; new pages opt into this calmer look.
+   DARK SCOPE — admin / dashboard / profile keep the original look
    ============================================================ */
 
-/* Flat minimal top bar — replaces the floating glass pill for a more
-   editorial, Profound-style header */
-.nav-flat {
-  @apply flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16 sm:h-[4.5rem];
-  @apply border-b border-white/[0.07] bg-ink-950/75 backdrop-blur-xl;
+.theme-dark {
+  @apply bg-canvas-gradient text-cream-100;
+}
+.theme-dark input, .theme-dark textarea, .theme-dark select {
+  @apply bg-white/5 border-white/10 text-cream-50 placeholder-cream-100/30;
+}
+.theme-dark input:focus, .theme-dark textarea:focus, .theme-dark select:focus {
+  @apply border-brand-400 ring-brand-500/20;
+}
+.theme-dark .card-studio {
+  @apply bg-ink-900/50 border-white/10 shadow-none backdrop-blur-sm;
+}
+.theme-dark .card-studio-hover {
+  @apply hover:border-brand-400/40 hover:bg-ink-800/60 hover:shadow-[0_24px_60px_-20px_rgba(31,153,84,0.35)];
+}
+.theme-dark .input-studio {
+  @apply bg-white/5 border-white/10 text-cream-50 placeholder-cream-100/30 focus:ring-brand-500/20;
+}
+.theme-dark .label-studio { @apply text-cream-100/80; }
+.theme-dark .eyebrow-studio { @apply text-brand-400; }
+.theme-dark .eyebrow-studio::before { @apply bg-brand-400; }
+.theme-dark .btn-pill-ghost {
+  @apply bg-transparent text-cream-100 border-2 border-white/15 hover:border-white/40 hover:bg-white/5;
+}
+.theme-dark .btn-pill-brand { @apply focus-visible:ring-brand-500/40; }
+.theme-dark .studio-divider {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+.theme-dark .glassmorphism { @apply bg-white/10 border-white/20; }
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* Soft diagonal light-sweep, meant to sit absolutely inside a relative
-   section with overflow-hidden — one per hero, used sparingly */
-.light-sweep-layer {
-  @apply pointer-events-none absolute -inset-[20%] bg-light-sweep;
-  animation: beamDrift 16s ease-in-out infinite;
+/* Page-header cards get a faint dot texture and a soft green wash in the
+   top-right corner, so they read as designed rather than as empty boxes. */
+.hero-card::before {
+  content: '';
+  @apply pointer-events-none absolute inset-0;
+  background-image: radial-gradient(rgba(10, 17, 32, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at 90% 0%, black 0%, transparent 60%);
+  mask-image: radial-gradient(ellipse at 90% 0%, black 0%, transparent 60%);
+}
+.hero-card::after {
+  content: '';
+  @apply pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-200/40 blur-3xl;
+}
+.hero-card > * { position: relative; z-index: 1; }
+
+/* ============================================================
+   GREEN HERO — saturated brand-green gradient with a faint grid and
+   scattered outline tech icons (homepage hero only)
+   ============================================================ */
+
+.hero-green {
+  background:
+    radial-gradient(60% 70% at 85% 15%, rgba(99, 204, 139, 0.45) 0%, rgba(99, 204, 139, 0) 60%),
+    radial-gradient(50% 60% at 10% 100%, rgba(11, 59, 34, 0.55) 0%, rgba(11, 59, 34, 0) 70%),
+    linear-gradient(135deg, #0F4E2C 0%, #177C43 45%, #1F9954 100%);
 }
 
-/* Giant, barely-visible background wordmark that bleeds off the section
-   edge — pure CSS, no image. Use with a brand name as text content. */
-.bg-wordmark {
-  @apply pointer-events-none select-none absolute inset-x-0 bottom-0 text-center leading-none;
-  @apply font-poppins font-bold text-white/[0.035];
-  font-size: clamp(5rem, 18vw, 13rem);
-  transform: translateY(28%);
+.grid-lines {
+  @apply pointer-events-none absolute inset-0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* Muted capability/trust chip — grayscale by default, brightens on hover.
-   Used for Abuhub's own services row instead of fabricated client logos. */
-.pill-chip-muted {
-  @apply inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold;
-  @apply bg-white/[0.03] border border-white/[0.08] text-cream-100/40;
-  @apply transition-all duration-300 hover:text-cream-100/90 hover:border-white/20 hover:bg-white/[0.06];
+.hero-icon {
+  @apply pointer-events-none absolute text-white/[0.13];
 }
 
-/* Abstract floating "device" mockup card — decorative only, not a real
-   product screenshot (keeps us honest per the no-fabrication rule while
-   still giving the hero visual texture, à la logiaweb's floating cards) */
-.mockup-card {
-  @apply absolute rounded-2xl border border-white/10 bg-ink-900/80 backdrop-blur-sm;
-  @apply shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)];
+.badge-on-green {
+  @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold;
+  @apply bg-white/10 border border-white/25 text-white backdrop-blur-sm;
 }
 
-/* Small glowing dot marking the end of a dashed connector line */
-.connector-dot {
-  @apply absolute w-2 h-2 rounded-full bg-brand-400 shadow-[0_0_12px_2px_rgba(56,181,105,0.6)];
+.chip-on-green {
+  @apply inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold;
+  @apply bg-white/10 border border-white/20 text-white backdrop-blur-sm transition-all duration-200;
+  @apply hover:bg-white/20 hover:-translate-y-0.5;
+}
+
+.btn-pill-white {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-brand-800 bg-white;
+  @apply shadow-[0_12px_32px_-10px_rgba(0,0,0,0.35)] transition-all duration-300;
+  @apply hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.4)] active:translate-y-0 active:scale-[0.98];
+  @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40;
+}
+
+.btn-pill-glass {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-white;
+  @apply bg-white/10 border border-white/30 backdrop-blur-sm transition-all duration-300;
+  @apply hover:bg-white/20 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98];
+}
+
+/* Green variant of the page-header card (same look as the homepage hero) */
+.hero-card.hero-card-green {
+  @apply border-0 text-white;
+  background:
+    radial-gradient(60% 80% at 90% 10%, rgba(99, 204, 139, 0.45) 0%, rgba(99, 204, 139, 0) 60%),
+    linear-gradient(135deg, #0F4E2C 0%, #177C43 50%, #1F9954 100%);
+}
+.hero-card.hero-card-green::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hero-card.hero-card-green::after { @apply hidden; }
+
+/* Eyebrow on a green section */
+.eyebrow-on-green {
+  @apply inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-lime-300;
+}
+.eyebrow-on-green::before {
+  content: '';
+  @apply inline-block w-6 h-px bg-lime-300;
 }
