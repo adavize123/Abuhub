@@ -3,7 +3,9 @@
  * Handles contact form submissions
  */
 
-import prisma from '../config/prismaClient.js';
+import { db, getById, createDoc, updateDoc, deleteDoc } from '../utils/firestoreHelpers.js';
+
+const CONTACTS = 'contacts';
 
 /**
  * Submit contact form
@@ -12,7 +14,6 @@ export const submitContact = async (req, res) => {
   try {
     const { name, email, phone, serviceInterested, message } = req.body;
 
-    // Validate required fields
     if (!name || !email || !message) {
       return res.status(400).json({
         success: false,
@@ -20,7 +21,15 @@ export const submitContact = async (req, res) => {
       });
     }
 
-    const newContact = await prisma.contact.create({ data: { name, email, phone, serviceInterested: serviceInterested || 'General Inquiry', message } });
+    const newContact = await createDoc(CONTACTS, {
+      name,
+      email,
+      phone: phone ?? null,
+      serviceInterested: serviceInterested || 'General Inquiry',
+      message,
+      isRead: false,
+      isReplied: false,
+    });
 
     res.status(201).json({
       success: true,
@@ -38,22 +47,31 @@ export const submitContact = async (req, res) => {
 };
 
 /**
- * Get all contact messages (admin only - currently public)
+ * Get all contact messages (admin only)
  */
 export const getAllContacts = async (req, res) => {
   try {
     const { isRead = 'all', sort = 'desc', page = 1, limit = 20 } = req.query;
 
-    let where = {};
+    let query = db.collection(CONTACTS);
     if (isRead !== 'all') {
-      where.isRead = isRead === 'true';
+      query = query.where('isRead', '==', isRead === 'true');
     }
+    query = query.orderBy('createdAt', sort === 'asc' ? 'asc' : 'desc');
 
+    // Firestore pagination is cursor-based, not offset-based like SQL's
+    // skip/take — for this admin list (expected to stay small), fetching
+    // up to `skip + limit` and slicing in JS keeps the same page-number
+    // based API shape the frontend already expects.
     const skip = (page - 1) * limit;
+    const snap = await query.limit(parseInt(skip) + parseInt(limit)).get();
+    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const contacts = all.slice(skip);
 
-    const contacts = await prisma.contact.findMany({ where, orderBy: { createdAt: sort === 'asc' ? 'asc' : 'desc' }, skip: parseInt(skip), take: parseInt(limit) });
-
-    const total = await prisma.contact.count({ where });
+    const totalSnap = await (isRead !== 'all'
+      ? db.collection(CONTACTS).where('isRead', '==', isRead === 'true').count().get()
+      : db.collection(CONTACTS).count().get());
+    const total = totalSnap.data().count;
 
     res.status(200).json({
       success: true,
@@ -81,7 +99,7 @@ export const getContactById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const contact = await prisma.contact.findUnique({ where: { id } });
+    const contact = await getById(CONTACTS, id);
 
     if (!contact) {
       return res.status(404).json({
@@ -89,8 +107,8 @@ export const getContactById = async (req, res) => {
         message: 'Contact not found',
       });
     }
-    // Mark as read
-    const updated = await prisma.contact.update({ where: { id }, data: { isRead: true } });
+
+    const updated = await updateDoc(CONTACTS, id, { isRead: true });
 
     res.status(200).json({
       success: true,
@@ -113,7 +131,7 @@ export const markAsReplied = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const contact = await prisma.contact.findUnique({ where: { id } });
+    const contact = await getById(CONTACTS, id);
 
     if (!contact) {
       return res.status(404).json({
@@ -121,7 +139,8 @@ export const markAsReplied = async (req, res) => {
         message: 'Contact not found',
       });
     }
-    const updated = await prisma.contact.update({ where: { id }, data: { isReplied: true } });
+
+    const updated = await updateDoc(CONTACTS, id, { isReplied: true });
 
     res.status(200).json({
       success: true,
@@ -145,7 +164,7 @@ export const deleteContact = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const contact = await prisma.contact.findUnique({ where: { id } });
+    const contact = await getById(CONTACTS, id);
 
     if (!contact) {
       return res.status(404).json({
@@ -153,7 +172,8 @@ export const deleteContact = async (req, res) => {
         message: 'Contact not found',
       });
     }
-    await prisma.contact.delete({ where: { id } });
+
+    await deleteDoc(CONTACTS, id);
 
     res.status(200).json({
       success: true,

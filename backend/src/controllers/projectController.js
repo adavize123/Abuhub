@@ -2,9 +2,21 @@
  * Project Controller
  * Handles projects-portfolio CRUD operations
  * (see the architecture blueprint, docs/ARCHITECTURE.md)
+ *
+ * The Prisma schema's ProjectService many-to-many join table is replaced
+ * here by a native `serviceIds: string[]` array field directly on the
+ * Project document — the idiomatic Firestore way to model this relation,
+ * and it supports `array-contains` filtering natively (see the serviceId
+ * query param below). Responses still nest a `services` array shaped like
+ * `{ serviceId, service }` so the frontend (which expects that shape from
+ * the old join-table response) needed no changes.
  */
 
-import prisma from '../config/prismaClient.js';
+import { FieldPath } from 'firebase-admin/firestore';
+import { db, findByIdOrField, createDoc, updateDoc, deleteDoc } from '../utils/firestoreHelpers.js';
+
+const PROJECTS = 'projects';
+const SERVICES = 'services';
 
 const slugify = (title) =>
   title
@@ -13,12 +25,35 @@ const slugify = (title) =>
     .replace(/[^\w\-]/g, '')
     .replace(/\-+/g, '-');
 
+/** Batch-fetch Service docs for a set of projects and nest them as `services: [{serviceId, service}]`. */
+const populateServices = async (projects) => {
+  const allIds = [...new Set(projects.flatMap((p) => p.serviceIds || []))];
+  if (allIds.length === 0) {
+    return projects.map((p) => ({ ...p, services: [] }));
+  }
+
+  // Firestore's `in`/documentId queries accept at most 30 values per call.
+  const serviceMap = new Map();
+  for (let i = 0; i < allIds.length; i += 30) {
+    const chunk = allIds.slice(i, i + 30);
+    const snap = await db.collection(SERVICES).where(FieldPath.documentId(), 'in', chunk).get();
+    snap.docs.forEach((d) => serviceMap.set(d.id, { id: d.id, ...d.data() }));
+  }
+
+  return projects.map((p) => ({
+    ...p,
+    services: (p.serviceIds || [])
+      .filter((id) => serviceMap.has(id))
+      .map((id) => ({ serviceId: id, service: serviceMap.get(id) })),
+  }));
+};
+
 /**
  * Get all projects
  * Query parameters: publicationStatus, projectStatus, serviceId, featured, sort, page, limit
  * Default: only published projects (public-facing use). Admin UI passes
- * publicationStatus explicitly (reads are open, same convention as blog/services —
- * only writes are auth-gated in this codebase).
+ * publicationStatus=all explicitly (reads are open, same convention as
+ * blog/services — only writes are auth-gated in this codebase).
  */
 export const getAllProjects = async (req, res) => {
   try {
@@ -32,27 +67,34 @@ export const getAllProjects = async (req, res) => {
       limit = 12,
     } = req.query;
 
-    const where = {};
+    let query = db.collection(PROJECTS);
     if (!publicationStatus) {
-      where.publicationStatus = 'published';
+      query = query.where('publicationStatus', '==', 'published');
     } else if (publicationStatus !== 'all') {
-      where.publicationStatus = publicationStatus;
+      query = query.where('publicationStatus', '==', publicationStatus);
     }
-    if (projectStatus) where.projectStatus = projectStatus;
-    if (featured !== undefined) where.isFeatured = featured === 'true';
-    if (serviceId) where.services = { some: { serviceId } };
+    if (projectStatus) query = query.where('projectStatus', '==', projectStatus);
+    if (featured !== undefined) query = query.where('isFeatured', '==', featured === 'true');
+    if (serviceId) query = query.where('serviceIds', 'array-contains', serviceId);
+    query = query.orderBy('createdAt', sort === 'asc' ? 'asc' : 'desc');
 
     const skip = (page - 1) * limit;
+    const snap = await query.limit(parseInt(skip) + parseInt(limit)).get();
+    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const pageOfProjects = all.slice(skip);
+    const projects = await populateServices(pageOfProjects);
 
-    const projects = await prisma.project.findMany({
-      where,
-      include: { services: { include: { service: true } } },
-      orderBy: { createdAt: sort === 'asc' ? 'asc' : 'desc' },
-      skip: parseInt(skip),
-      take: parseInt(limit),
-    });
-
-    const total = await prisma.project.count({ where });
+    // Count query mirrors the same filters (minus pagination).
+    let countQuery = db.collection(PROJECTS);
+    if (!publicationStatus) {
+      countQuery = countQuery.where('publicationStatus', '==', 'published');
+    } else if (publicationStatus !== 'all') {
+      countQuery = countQuery.where('publicationStatus', '==', publicationStatus);
+    }
+    if (projectStatus) countQuery = countQuery.where('projectStatus', '==', projectStatus);
+    if (featured !== undefined) countQuery = countQuery.where('isFeatured', '==', featured === 'true');
+    if (serviceId) countQuery = countQuery.where('serviceIds', 'array-contains', serviceId);
+    const total = (await countQuery.count().get()).data().count;
 
     res.status(200).json({
       success: true,
@@ -82,10 +124,7 @@ export const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const project = await prisma.project.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
-      include: { services: { include: { service: true } } },
-    });
+    const project = await findByIdOrField(PROJECTS, id, 'slug');
 
     if (!project) {
       return res.status(404).json({
@@ -94,10 +133,12 @@ export const getProjectById = async (req, res) => {
       });
     }
 
+    const [populated] = await populateServices([project]);
+
     res.status(200).json({
       success: true,
       message: 'Project fetched successfully',
-      data: project,
+      data: populated,
     });
   } catch (error) {
     console.error('Error fetching project:', error.message);
@@ -124,6 +165,7 @@ export const createProject = async (req, res) => {
       solution,
       deliverables,
       coverImageUrl,
+      liveUrl,
       projectStatus,
       publicationStatus,
       isFeatured,
@@ -142,36 +184,32 @@ export const createProject = async (req, res) => {
       });
     }
 
-    const slug = slugify(title);
-
-    const project = await prisma.project.create({
-      data: {
-        title,
-        slug,
-        summary,
-        challenge,
-        solution,
-        deliverables,
-        coverImageUrl,
-        projectStatus: projectStatus || 'concept',
-        publicationStatus: publicationStatus || 'draft',
-        isFeatured: isFeatured === true || isFeatured === 'true',
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
-        verifiedOutcomes,
-        seoTitle,
-        seoDescription,
-        services: Array.isArray(serviceIds)
-          ? { create: serviceIds.map((serviceId) => ({ serviceId })) }
-          : undefined,
-      },
-      include: { services: { include: { service: true } } },
+    const project = await createDoc(PROJECTS, {
+      title,
+      slug: slugify(title),
+      summary,
+      challenge: challenge ?? null,
+      solution: solution ?? null,
+      deliverables: deliverables ?? null,
+      coverImageUrl: coverImageUrl ?? null,
+      liveUrl: liveUrl || null,
+      projectStatus: projectStatus || 'concept',
+      publicationStatus: publicationStatus || 'draft',
+      isFeatured: isFeatured === true || isFeatured === 'true',
+      startDate: startDate ? new Date(startDate).toISOString() : null,
+      endDate: endDate ? new Date(endDate).toISOString() : null,
+      verifiedOutcomes: verifiedOutcomes ?? null,
+      seoTitle: seoTitle ?? null,
+      seoDescription: seoDescription ?? null,
+      serviceIds: Array.isArray(serviceIds) ? serviceIds : [],
     });
+
+    const [populated] = await populateServices([project]);
 
     res.status(201).json({
       success: true,
       message: 'Project created successfully',
-      data: project,
+      data: populated,
     });
   } catch (error) {
     console.error('Error creating project:', error.message);
@@ -196,6 +234,7 @@ export const updateProject = async (req, res) => {
       solution,
       deliverables,
       coverImageUrl,
+      liveUrl,
       projectStatus,
       publicationStatus,
       isFeatured,
@@ -207,7 +246,7 @@ export const updateProject = async (req, res) => {
       serviceIds,
     } = req.body;
 
-    const existing = await prisma.project.findFirst({ where: { OR: [{ id }, { slug: id }] } });
+    const existing = await findByIdOrField(PROJECTS, id, 'slug');
     if (!existing) {
       return res.status(404).json({
         success: false,
@@ -225,30 +264,24 @@ export const updateProject = async (req, res) => {
     if (solution !== undefined) updateData.solution = solution;
     if (deliverables !== undefined) updateData.deliverables = deliverables;
     if (coverImageUrl !== undefined) updateData.coverImageUrl = coverImageUrl;
+    if (liveUrl !== undefined) updateData.liveUrl = liveUrl || null;
     if (projectStatus) updateData.projectStatus = projectStatus;
     if (publicationStatus) updateData.publicationStatus = publicationStatus;
     if (isFeatured !== undefined) updateData.isFeatured = isFeatured === true || isFeatured === 'true';
-    if (startDate !== undefined) updateData.startDate = startDate ? new Date(startDate) : null;
-    if (endDate !== undefined) updateData.endDate = endDate ? new Date(endDate) : null;
+    if (startDate !== undefined) updateData.startDate = startDate ? new Date(startDate).toISOString() : null;
+    if (endDate !== undefined) updateData.endDate = endDate ? new Date(endDate).toISOString() : null;
     if (verifiedOutcomes !== undefined) updateData.verifiedOutcomes = verifiedOutcomes;
     if (seoTitle !== undefined) updateData.seoTitle = seoTitle;
     if (seoDescription !== undefined) updateData.seoDescription = seoDescription;
+    if (Array.isArray(serviceIds)) updateData.serviceIds = serviceIds;
 
-    if (Array.isArray(serviceIds)) {
-      await prisma.projectService.deleteMany({ where: { projectId: existing.id } });
-      updateData.services = { create: serviceIds.map((serviceId) => ({ serviceId })) };
-    }
-
-    const updated = await prisma.project.update({
-      where: { id: existing.id },
-      data: updateData,
-      include: { services: { include: { service: true } } },
-    });
+    const updated = await updateDoc(PROJECTS, existing.id, updateData);
+    const [populated] = await populateServices([updated]);
 
     res.status(200).json({
       success: true,
       message: 'Project updated successfully',
-      data: updated,
+      data: populated,
     });
   } catch (error) {
     console.error('Error updating project:', error.message);
@@ -267,7 +300,7 @@ export const deleteProject = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const existing = await prisma.project.findFirst({ where: { OR: [{ id }, { slug: id }] } });
+    const existing = await findByIdOrField(PROJECTS, id, 'slug');
     if (!existing) {
       return res.status(404).json({
         success: false,
@@ -275,8 +308,7 @@ export const deleteProject = async (req, res) => {
       });
     }
 
-    await prisma.projectService.deleteMany({ where: { projectId: existing.id } });
-    await prisma.project.delete({ where: { id: existing.id } });
+    await deleteDoc(PROJECTS, existing.id);
 
     res.status(200).json({
       success: true,

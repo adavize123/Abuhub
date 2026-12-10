@@ -3,25 +3,27 @@
  * Handles service management
  */
 
-import prisma from '../config/prismaClient.js';
+import { db, getById, createDoc, updateDoc, deleteDoc } from '../utils/firestoreHelpers.js';
 import { uploadImage, deleteImage } from '../config/cloudinary.js';
 import fs from 'fs';
+
+const SERVICES = 'services';
 
 /**
  * Get all services
  */
 export const getAllServices = async (req, res) => {
   try {
-    // req.query values are strings when provided via query string.
-    // Default to the string 'true' so the comparison below works as intended.
     const { isActive = 'true', sort = 'asc' } = req.query;
 
-    const where = {};
+    let query = db.collection(SERVICES);
     if (isActive !== 'all') {
-      where.isActive = isActive === 'true';
+      query = query.where('isActive', '==', isActive === 'true');
     }
+    query = query.orderBy('displayOrder', sort === 'asc' ? 'asc' : 'desc');
 
-    const services = await prisma.service.findMany({ where, orderBy: { displayOrder: sort === 'asc' ? 'asc' : 'desc' } });
+    const snap = await query.get();
+    const services = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
     res.status(200).json({
       success: true,
@@ -44,7 +46,7 @@ export const getServiceById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const service = await prisma.service.findUnique({ where: { id } });
+    const service = await getById(SERVICES, id);
 
     if (!service) {
       return res.status(404).json({
@@ -95,7 +97,17 @@ export const createService = async (req, res) => {
       }
     }
 
-    const newService = await prisma.service.create({ data: { serviceName, description, shortDescription, icon: icon || '⚙️', pricing: pricing || 'Contact for pricing', imageUrl, imagePublicId } });
+    const newService = await createDoc(SERVICES, {
+      serviceName,
+      description,
+      shortDescription: shortDescription ?? null,
+      icon: icon || '⚙️',
+      pricing: pricing || 'Contact for pricing',
+      imageUrl,
+      imagePublicId,
+      isActive: true,
+      displayOrder: 0,
+    });
 
     res.status(201).json({
       success: true,
@@ -125,7 +137,7 @@ export const updateService = async (req, res) => {
     const { id } = req.params;
     const { serviceName, description, shortDescription, icon, pricing, isActive, displayOrder } = req.body;
 
-    const service = await prisma.service.findUnique({ where: { id } });
+    const service = await getById(SERVICES, id);
 
     if (!service) {
       return res.status(404).json({
@@ -134,28 +146,6 @@ export const updateService = async (req, res) => {
       });
     }
 
-    if (serviceName) service.serviceName = serviceName;
-    if (description) service.description = description;
-    if (shortDescription) service.shortDescription = shortDescription;
-    if (icon) service.icon = icon;
-    if (pricing) service.pricing = pricing;
-    if (isActive !== undefined) service.isActive = isActive;
-    if (displayOrder !== undefined) service.displayOrder = displayOrder;
-
-    if (req.file) {
-      try {
-        if (service.imagePublicId) {
-          await deleteImage(service.imagePublicId);
-        }
-
-        const uploadResult = await uploadImage(req.file.path, 'abuhub/services');
-        imageUrl = uploadResult.secure_url;
-        imagePublicId = uploadResult.public_id;
-        fs.unlinkSync(req.file.path);
-      } catch (uploadError) {
-        console.error('Image upload error:', uploadError.message);
-      }
-    }
     const updateData = {};
     if (serviceName) updateData.serviceName = serviceName;
     if (description) updateData.description = description;
@@ -164,10 +154,22 @@ export const updateService = async (req, res) => {
     if (pricing) updateData.pricing = pricing;
     if (isActive !== undefined) updateData.isActive = isActive === 'true' || isActive === true;
     if (displayOrder !== undefined) updateData.displayOrder = parseInt(displayOrder);
-    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
-    if (imagePublicId !== undefined) updateData.imagePublicId = imagePublicId;
 
-    const updated = await prisma.service.update({ where: { id: service.id }, data: updateData });
+    if (req.file) {
+      try {
+        if (service.imagePublicId) {
+          await deleteImage(service.imagePublicId);
+        }
+        const uploadResult = await uploadImage(req.file.path, 'abuhub/services');
+        updateData.imageUrl = uploadResult.secure_url;
+        updateData.imagePublicId = uploadResult.public_id;
+        fs.unlinkSync(req.file.path);
+      } catch (uploadError) {
+        console.error('Image upload error:', uploadError.message);
+      }
+    }
+
+    const updated = await updateDoc(SERVICES, id, updateData);
 
     res.status(200).json({
       success: true,
@@ -196,7 +198,7 @@ export const deleteService = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const service = await prisma.service.findUnique({ where: { id } });
+    const service = await getById(SERVICES, id);
 
     if (!service) {
       return res.status(404).json({
@@ -213,7 +215,7 @@ export const deleteService = async (req, res) => {
       }
     }
 
-    await prisma.service.delete({ where: { id } });
+    await deleteDoc(SERVICES, id);
 
     res.status(200).json({
       success: true,

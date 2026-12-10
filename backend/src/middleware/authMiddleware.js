@@ -4,7 +4,7 @@
  */
 
 import { verifyToken } from '../utils/jwtUtils.js';
-import prisma from '../config/prismaClient.js';
+import { getById } from '../utils/firestoreHelpers.js';
 
 // Verify JWT token
 export const authMiddleware = async (req, res, next) => {
@@ -29,7 +29,7 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     // Fetch user and attach to request
-    const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+    const user = await getById('users', decoded.userId);
 
     if (!user || !user.isActive) {
       return res.status(401).json({
@@ -83,7 +83,7 @@ export const optionalAuthMiddleware = async (req, res, next) => {
       const { valid, decoded } = verifyToken(token);
 
       if (valid) {
-        const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+        const user = await getById('users', decoded.userId);
         if (user && user.isActive) {
           const { password, ...publicUser } = user;
           req.user = publicUser;

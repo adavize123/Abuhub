@@ -11,7 +11,10 @@ const allowedOrigins = [
   'http://localhost:3001',
   'http://127.0.0.1:3000',
   process.env.FRONTEND_URL,
-];
+  // Extra production origins, comma-separated, e.g.
+  // CORS_ORIGINS=https://abuhub.web.app,https://abuhub.firebaseapp.com
+  ...(process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()),
+].filter(Boolean);
 
 // CORS options
 const corsOptions = {

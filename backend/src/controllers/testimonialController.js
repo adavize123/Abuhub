@@ -1,36 +1,19 @@
 /**
  * Testimonial Controller
- * Provides CRUD endpoints for testimonials using raw SQL to be resilient
- * to prisma client generation state. Creates table if missing.
+ * CRUD + moderation-action endpoints for testimonials.
  */
 
-import prisma from '../config/prismaClient.js';
-import crypto from 'crypto';
+import { db, getById, createDoc, updateDoc, deleteDoc } from '../utils/firestoreHelpers.js';
 import jwt from 'jsonwebtoken';
 import { verifyToken } from '../utils/jwtUtils.js';
 import { sendNewTestimonialNotification } from '../utils/mailer.js';
 
-const ensureTable = async () => {
-  await prisma.$executeRaw`
-    CREATE TABLE IF NOT EXISTS "Testimonial" (
-      "id" TEXT NOT NULL PRIMARY KEY,
-      "name" TEXT NOT NULL,
-      "role" TEXT,
-      "quote" TEXT NOT NULL,
-      "avatarUrl" TEXT,
-      "isPublished" BOOLEAN NOT NULL DEFAULT true,
-      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      "updatedAt" DATETIME NOT NULL
-    );
-  `;
-  await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "Testimonial_isPublished_idx" ON "Testimonial"("isPublished");`;
-  await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "Testimonial_createdAt_idx" ON "Testimonial"("createdAt");`;
-};
+const TESTIMONIALS = 'testimonials';
 
 export const getAllTestimonials = async (req, res) => {
   try {
-    await ensureTable();
-    const rows = await prisma.$queryRaw`SELECT * FROM "Testimonial" WHERE "isPublished" = true ORDER BY "createdAt" DESC`;
+    const snap = await db.collection(TESTIMONIALS).where('isPublished', '==', true).orderBy('createdAt', 'desc').get();
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     res.status(200).json({ success: true, data: rows });
   } catch (error) {
     console.error('Get testimonials error:', error);
@@ -41,8 +24,8 @@ export const getAllTestimonials = async (req, res) => {
 // Admin: get all testimonials (including unpublished)
 export const getAllTestimonialsAdmin = async (req, res) => {
   try {
-    await ensureTable();
-    const rows = await prisma.$queryRaw`SELECT * FROM "Testimonial" ORDER BY "createdAt" DESC`;
+    const snap = await db.collection(TESTIMONIALS).orderBy('createdAt', 'desc').get();
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     res.status(200).json({ success: true, data: rows });
   } catch (error) {
     console.error('Get admin testimonials error:', error);
@@ -53,9 +36,7 @@ export const getAllTestimonialsAdmin = async (req, res) => {
 export const getTestimonialById = async (req, res) => {
   try {
     const { id } = req.params;
-    await ensureTable();
-    const rows = await prisma.$queryRaw`SELECT * FROM "Testimonial" WHERE "id" = ${id} LIMIT 1`;
-    const item = rows && rows[0];
+    const item = await getById(TESTIMONIALS, id);
     if (!item) return res.status(404).json({ success: false, message: 'Testimonial not found' });
     res.status(200).json({ success: true, data: item });
   } catch (error) {
@@ -71,24 +52,24 @@ export const createTestimonial = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name and quote are required' });
     }
 
-    await ensureTable();
-    const id = crypto.randomUUID();
     const published = isPublished === undefined ? false : !!isPublished;
 
-    await prisma.$executeRaw`
-      INSERT INTO "Testimonial" ("id","name","role","quote","avatarUrl","isPublished","createdAt","updatedAt")
-      VALUES (${id}, ${name}, ${role}, ${quote}, ${avatarUrl}, ${published}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    `;
+    const testimonial = await createDoc(TESTIMONIALS, {
+      name,
+      role: role ?? null,
+      quote,
+      avatarUrl: avatarUrl ?? null,
+      isPublished: published,
+    });
 
-    const rows = await prisma.$queryRaw`SELECT * FROM "Testimonial" WHERE "id" = ${id} LIMIT 1`;
     // Notify admins if the submission is unpublished (moderation required)
     try {
-      if (!published) await sendNewTestimonialNotification(rows[0]);
+      if (!published) await sendNewTestimonialNotification(testimonial);
     } catch (err) {
       console.error('Notification error (ignored):', err.message || err);
     }
 
-    res.status(201).json({ success: true, data: rows[0] });
+    res.status(201).json({ success: true, data: testimonial });
   } catch (error) {
     console.error('Create testimonial error:', error);
     res.status(500).json({ success: false, message: 'Failed to create testimonial', error: error.message });
@@ -115,24 +96,24 @@ export const handleAction = async (req, res) => {
     if (!testimonialId || !action) return res.status(400).send('Invalid token payload');
 
     // Optional: require admin auth in addition to the action token
-    // Set EMAIL_ACTION_REQUIRE_ADMIN=true to enforce that a valid access token belonging to an admin/moderator is present
     if (String(process.env.EMAIL_ACTION_REQUIRE_ADMIN || '').toLowerCase() === 'true') {
       const authHeader = req.headers.authorization || req.headers.Authorization;
       if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).send('Admin authorization required');
       const accessToken = authHeader.split(' ')[1];
-      const { valid, decoded, error } = verifyToken(accessToken);
+      const { valid, decoded } = verifyToken(accessToken);
       if (!valid) return res.status(401).send('Invalid admin token');
-      const adminUser = await prisma.user.findUnique({ where: { id: decoded.userId } });
-      if (!adminUser || !['admin', 'moderator'].includes(String(adminUser.role || '').toLowerCase())) return res.status(403).send('Insufficient permissions');
+      const adminUser = await getById('users', decoded.userId);
+      if (!adminUser || !['admin', 'moderator'].includes(String(adminUser.role || '').toLowerCase())) {
+        return res.status(403).send('Insufficient permissions');
+      }
     }
 
-    await ensureTable();
     if (action === 'publish') {
-      await prisma.$executeRaw`UPDATE "Testimonial" SET "isPublished" = true, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ${testimonialId}`;
+      await updateDoc(TESTIMONIALS, testimonialId, { isPublished: true });
     } else if (action === 'unpublish') {
-      await prisma.$executeRaw`UPDATE "Testimonial" SET "isPublished" = false, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ${testimonialId}`;
+      await updateDoc(TESTIMONIALS, testimonialId, { isPublished: false });
     } else if (action === 'delete') {
-      await prisma.$executeRaw`DELETE FROM "Testimonial" WHERE "id" = ${testimonialId}`;
+      await deleteDoc(TESTIMONIALS, testimonialId);
     } else {
       return res.status(400).send('Unknown action');
     }
@@ -158,24 +139,19 @@ export const updateTestimonial = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, role, quote, avatarUrl, isPublished } = req.body;
-    await ensureTable();
 
-    const existing = await prisma.$queryRaw`SELECT * FROM "Testimonial" WHERE "id" = ${id} LIMIT 1`;
-    if (!existing || existing.length === 0) return res.status(404).json({ success: false, message: 'Testimonial not found' });
+    const existing = await getById(TESTIMONIALS, id);
+    if (!existing) return res.status(404).json({ success: false, message: 'Testimonial not found' });
 
-    await prisma.$executeRaw`
-      UPDATE "Testimonial" SET
-        "name" = COALESCE(${name}, "name"),
-        "role" = COALESCE(${role}, "role"),
-        "quote" = COALESCE(${quote}, "quote"),
-        "avatarUrl" = COALESCE(${avatarUrl}, "avatarUrl"),
-        "isPublished" = COALESCE(${isPublished}, "isPublished"),
-        "updatedAt" = CURRENT_TIMESTAMP
-      WHERE "id" = ${id}
-    `;
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
+    if (role !== undefined) updateData.role = role;
+    if (quote !== undefined) updateData.quote = quote;
+    if (avatarUrl !== undefined) updateData.avatarUrl = avatarUrl;
+    if (isPublished !== undefined) updateData.isPublished = !!isPublished;
 
-    const rows = await prisma.$queryRaw`SELECT * FROM "Testimonial" WHERE "id" = ${id} LIMIT 1`;
-    res.status(200).json({ success: true, data: rows[0] });
+    const updated = await updateDoc(TESTIMONIALS, id, updateData);
+    res.status(200).json({ success: true, data: updated });
   } catch (error) {
     console.error('Update testimonial error:', error);
     res.status(500).json({ success: false, message: 'Failed to update testimonial', error: error.message });
@@ -185,8 +161,7 @@ export const updateTestimonial = async (req, res) => {
 export const deleteTestimonial = async (req, res) => {
   try {
     const { id } = req.params;
-    await ensureTable();
-    await prisma.$executeRaw`DELETE FROM "Testimonial" WHERE "id" = ${id}`;
+    await deleteDoc(TESTIMONIALS, id);
     res.status(200).json({ success: true, message: 'Testimonial deleted' });
   } catch (error) {
     console.error('Delete testimonial error:', error);

@@ -3,17 +3,34 @@
  * Authentication endpoints: signup, login, logout, verify, refresh
  */
 
-import prisma from '../config/prismaClient.js';
+import { getById, findOneWhere, createDoc, updateDoc, nowISO } from '../utils/firestoreHelpers.js';
 import { generateTokens, verifyToken } from '../utils/jwtUtils.js';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+
+const USERS = 'users';
+
+// Shape returned to clients — never includes the password hash or lockout/verification internals.
+const publicUser = (user) => ({
+  id: user.id,
+  email: user.email,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  profileImage: user.profileImage ?? null,
+  bio: user.bio ?? '',
+  role: user.role,
+  isActive: user.isActive,
+  isEmailVerified: user.isEmailVerified,
+  lastLogin: user.lastLogin ?? null,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
 
 // SIGNUP: Register new user
 export const signup = async (req, res) => {
   try {
     const { email, password, firstName, lastName } = req.body;
 
-    // Validation
     if (!email || !password || !firstName || !lastName) {
       return res.status(400).json({
         success: false,
@@ -21,8 +38,8 @@ export const signup = async (req, res) => {
       });
     }
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const normalizedEmail = email.toLowerCase();
+    const existingUser = await findOneWhere(USERS, 'email', normalizedEmail);
     if (existingUser) {
       return res.status(409).json({
         success: false,
@@ -30,43 +47,37 @@ export const signup = async (req, res) => {
       });
     }
 
-    // Hash password and create new user
     const salt = await bcrypt.genSalt(10);
     const hashed = await bcrypt.hash(password, salt);
 
-    const user = await prisma.user.create({
-      data: {
-        email: email.toLowerCase(),
-        password: hashed,
-        firstName,
-        lastName,
-      },
+    let user = await createDoc(USERS, {
+      email: normalizedEmail,
+      password: hashed,
+      firstName,
+      lastName,
+      profileImage: null,
+      bio: '',
+      role: 'USER',
+      isActive: true,
+      isEmailVerified: false,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
+      passwordResetToken: null,
+      passwordResetExpires: null,
+      lastLogin: null,
+      loginAttempts: 0,
+      lockUntil: null,
     });
 
-    // Generate tokens
     const { accessToken, refreshToken } = generateTokens(user.id);
 
-    // Update last login
-    await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
+    user = await updateDoc(USERS, user.id, { lastLogin: nowISO() });
 
     res.status(201).json({
       success: true,
       message: 'User registered successfully',
       data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          profileImage: user.profileImage,
-          bio: user.bio,
-          role: user.role,
-          isActive: user.isActive,
-          isEmailVerified: user.isEmailVerified,
-          lastLogin: user.lastLogin,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
-        },
+        user: publicUser(user),
         tokens: { accessToken, refreshToken },
       },
     });
@@ -85,7 +96,6 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validation
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -93,8 +103,7 @@ export const login = async (req, res) => {
       });
     }
 
-    // Find user with password
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    const user = await findOneWhere(USERS, 'email', email.toLowerCase());
 
     if (!user) {
       return res.status(401).json({
@@ -104,24 +113,22 @@ export const login = async (req, res) => {
     }
 
     // Check if account is locked
-    if (user.lockUntil && user.lockUntil > new Date()) {
+    if (user.lockUntil && new Date(user.lockUntil) > new Date()) {
       return res.status(423).json({
         success: false,
         message: 'Account is locked due to too many failed login attempts. Try again later.',
       });
     }
 
-    // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
-      // increment login attempts
       const attempts = (user.loginAttempts || 0) + 1;
       const updateData = { loginAttempts: attempts };
       if (attempts >= 5) {
-        updateData.lockUntil = new Date(Date.now() + 2 * 60 * 60 * 1000); // 2 hours
+        updateData.lockUntil = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(); // 2 hours
       }
-      await prisma.user.update({ where: { id: user.id }, data: updateData });
+      await updateDoc(USERS, user.id, updateData);
 
       return res.status(401).json({
         success: false,
@@ -129,30 +136,19 @@ export const login = async (req, res) => {
       });
     }
 
-    // Reset login attempts and update last login
-    await prisma.user.update({ where: { id: user.id }, data: { loginAttempts: 0, lockUntil: null, lastLogin: new Date() } });
+    const updatedUser = await updateDoc(USERS, user.id, {
+      loginAttempts: 0,
+      lockUntil: null,
+      lastLogin: nowISO(),
+    });
 
-    // Generate tokens
     const { accessToken, refreshToken } = generateTokens(user.id);
 
     res.status(200).json({
       success: true,
       message: 'Login successful',
       data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          profileImage: user.profileImage,
-          bio: user.bio,
-          role: user.role,
-          isActive: user.isActive,
-          isEmailVerified: user.isEmailVerified,
-          lastLogin: user.lastLogin,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
-        },
+        user: publicUser(updatedUser),
         tokens: { accessToken, refreshToken },
       },
     });
@@ -198,10 +194,7 @@ export const refreshToken = async (req, res) => {
       });
     }
 
-    const { valid, decoded, error } = verifyToken(
-      token,
-      process.env.JWT_REFRESH_SECRET
-    );
+    const { valid, decoded, error } = verifyToken(token, process.env.JWT_REFRESH_SECRET);
 
     if (!valid) {
       return res.status(401).json({
@@ -211,8 +204,7 @@ export const refreshToken = async (req, res) => {
       });
     }
 
-    // Verify user still exists
-    const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+    const user = await getById(USERS, decoded.userId);
 
     if (!user || !user.isActive) {
       return res.status(401).json({
@@ -221,7 +213,6 @@ export const refreshToken = async (req, res) => {
       });
     }
 
-    // Generate new tokens
     const { accessToken, refreshToken: newRefreshToken } = generateTokens(user.id);
 
     res.status(200).json({
@@ -244,7 +235,7 @@ export const refreshToken = async (req, res) => {
 // GET PROFILE: Get current user profile
 export const getProfile = async (req, res) => {
   try {
-    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    const user = await getById(USERS, req.userId);
 
     if (!user) {
       return res.status(404).json({
@@ -255,22 +246,7 @@ export const getProfile = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          profileImage: user.profileImage,
-          bio: user.bio,
-          role: user.role,
-          isActive: user.isActive,
-          isEmailVerified: user.isEmailVerified,
-          lastLogin: user.lastLogin,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
-        },
-      },
+      data: { user: publicUser(user) },
     });
   } catch (error) {
     console.error('Get profile error:', error);
@@ -288,40 +264,25 @@ export const updateProfile = async (req, res) => {
     const { firstName, lastName, bio } = req.body;
     const userId = req.userId;
 
-    // Only allow certain fields to be updated
-    const updateData = {};
-    if (firstName) updateData.firstName = firstName;
-    if (lastName) updateData.lastName = lastName;
-    if (bio !== undefined) updateData.bio = bio;
-
-    const user = await prisma.user.update({ where: { id: userId }, data: updateData });
-
-    if (!user) {
+    const existing = await getById(USERS, userId);
+    if (!existing) {
       return res.status(404).json({
         success: false,
         message: 'User not found',
       });
     }
 
+    const updateData = {};
+    if (firstName) updateData.firstName = firstName;
+    if (lastName) updateData.lastName = lastName;
+    if (bio !== undefined) updateData.bio = bio;
+
+    const user = await updateDoc(USERS, userId, updateData);
+
     res.status(200).json({
       success: true,
       message: 'Profile updated successfully',
-      data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          profileImage: user.profileImage,
-          bio: user.bio,
-          role: user.role,
-          isActive: user.isActive,
-          isEmailVerified: user.isEmailVerified,
-          lastLogin: user.lastLogin,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
-        },
-      },
+      data: { user: publicUser(user) },
     });
   } catch (error) {
     console.error('Update profile error:', error);
@@ -346,8 +307,7 @@ export const changePassword = async (req, res) => {
       });
     }
 
-    // Get user with password
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await getById(USERS, userId);
 
     if (!user) {
       return res.status(404).json({
@@ -355,7 +315,7 @@ export const changePassword = async (req, res) => {
         message: 'User not found',
       });
     }
-    // Verify current password
+
     const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
 
     if (!isPasswordValid) {
@@ -365,10 +325,9 @@ export const changePassword = async (req, res) => {
       });
     }
 
-    // Update password
     const salt = await bcrypt.genSalt(10);
     const hashed = await bcrypt.hash(newPassword, salt);
-    await prisma.user.update({ where: { id: userId }, data: { password: hashed } });
+    await updateDoc(USERS, userId, { password: hashed });
 
     res.status(200).json({
       success: true,
@@ -388,7 +347,7 @@ export const changePassword = async (req, res) => {
 export const verifyEmail = async (req, res) => {
   try {
     const userId = req.userId;
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await getById(USERS, userId);
 
     if (!user) {
       return res.status(404).json({
@@ -404,9 +363,11 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
-    // Generate verification token
     const verificationToken = crypto.randomBytes(32).toString('hex');
-    await prisma.user.update({ where: { id: userId }, data: { emailVerificationToken: verificationToken, emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+    await updateDoc(USERS, userId, {
+      emailVerificationToken: verificationToken,
+      emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    });
 
     // TODO: Send verification email
     // sendVerificationEmail(user.email, verificationToken);
@@ -437,16 +398,20 @@ export const confirmEmailVerification = async (req, res) => {
       });
     }
 
-    const user = await prisma.user.findFirst({ where: { emailVerificationToken: token, emailVerificationExpires: { gt: new Date() } } });
+    const user = await findOneWhere(USERS, 'emailVerificationToken', token);
 
-    if (!user) {
+    if (!user || !user.emailVerificationExpires || new Date(user.emailVerificationExpires) <= new Date()) {
       return res.status(400).json({
         success: false,
         message: 'Invalid or expired verification token',
       });
     }
 
-    await prisma.user.update({ where: { id: user.id }, data: { isEmailVerified: true, emailVerificationToken: null, emailVerificationExpires: null } });
+    await updateDoc(USERS, user.id, {
+      isEmailVerified: true,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
+    });
 
     res.status(200).json({
       success: true,
@@ -461,4 +426,3 @@ export const confirmEmailVerification = async (req, res) => {
     });
   }
 };
-
