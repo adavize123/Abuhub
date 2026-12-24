@@ -13,7 +13,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
       - key: GOOGLE_CLOUD_PROJECT
         value: abuhub
       # The service-account key is uploaded as a Render "Secret File" named
