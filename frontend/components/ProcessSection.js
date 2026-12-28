@@ -1,119 +1,61 @@
 /**
- * Process Section
- * "How we work" timeline — green band (matches the hero), white step cards
+ * Process Section — v5
+ * "How we work": white band with the light leaf texture, four steps with
+ * navy icon tiles, green number badges and a hairline connecting them.
  */
 
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { useScrollAnimation } from '../lib/hooks/useScrollAnimation';
-import TiltCard from './TiltCard';
-import { Search, PenTool, Hammer, Rocket, Cpu, Cloud, Code2, Settings, GitBranch, Lightbulb } from 'lucide-react';
-
-// Faint outline icons scattered across the green background (decorative)
-const bgIcons = [
-  { icon: Cpu, className: 'w-12 h-12 top-[10%] left-[4%] rotate-[-12deg]' },
-  { icon: Cloud, className: 'w-14 h-14 top-[8%] right-[8%] rotate-[8deg]' },
-  { icon: Code2, className: 'w-10 h-10 bottom-[12%] left-[10%] rotate-[10deg]' },
-  { icon: Settings, className: 'w-12 h-12 bottom-[8%] right-[5%] rotate-[-8deg]' },
-  { icon: GitBranch, className: 'w-10 h-10 top-[40%] left-[1%] rotate-[6deg]' },
-  { icon: Lightbulb, className: 'w-10 h-10 top-[34%] right-[2%] rotate-[-10deg]' },
-];
+import { Search, PenLine, Code2, TrendingUp } from 'lucide-react';
 
 const steps = [
-  {
-    number: '01',
-    title: 'Discover',
-    description: 'We dig into your goals, users and constraints to scope a plan that fits your budget and timeline.',
-    icon: Search,
-  },
-  {
-    number: '02',
-    title: 'Design',
-    description: 'Wireframes and prototypes that we validate with you before a single line of production code is written.',
-    icon: PenTool,
-  },
-  {
-    number: '03',
-    title: 'Build',
-    description: 'Agile sprints with weekly demos — you see progress continuously, not just at the finish line.',
-    icon: Hammer,
-  },
-  {
-    number: '04',
-    title: 'Grow',
-    description: 'Launch, then iterate. We monitor real usage data and keep improving with you post-launch.',
-    icon: Rocket,
-  },
+  { n: 1, title: 'Discover', icon: Search, text: 'We map your goals, users and constraints, and agree a clear scope and quote.' },
+  { n: 2, title: 'Design', icon: PenLine, text: 'Clickable prototypes you can test with real customers before we build.' },
+  { n: 3, title: 'Build', icon: Code2, text: 'Production-grade engineering, shipped in weekly increments you can see.' },
+  { n: 4, title: 'Grow', icon: TrendingUp, text: 'Launch, measure and improve. We stay on as your growth partner.' },
 ];
 
 export default function ProcessSection() {
   const reduceMotion = useReducedMotion();
-  const [ref, isVisible] = useScrollAnimation({ threshold: 0.2 });
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.1 } },
-  };
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, type: 'spring', stiffness: 90 } },
-  };
-
   return (
-    <section ref={ref} className="hero-green py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="grid-lines" />
-        {bgIcons.map(({ icon: Icon, className }, i) => (
-          <Icon key={i} className={`hero-icon ${className}`} strokeWidth={1.25} />
-        ))}
-      </div>
-
-      <div className="relative max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <span className="eyebrow-on-green">How we work</span>
-          <h2 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-white">
-            A process built for clarity, not chaos
+    <section id="process" aria-labelledby="process-title" className="section bg-white tex-leaf-light border-y border-line">
+      <div className="container-site">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="eyebrow-studio mb-4">How we work</p>
+          <h2 id="process-title" className="heading-lg">
+            From first call to launch,
+            <br className="hidden sm:block" /> and everything after.
           </h2>
-          <p className="text-white/80 text-lg max-w-2xl mx-auto">
-            No black boxes. Every engagement follows the same transparent four-stage path.
-          </p>
-        </motion.div>
+          <p className="lead mt-4">Four steps, with a working demo at the end of every week.</p>
+        </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView={isVisible ? 'visible' : 'hidden'}
-          viewport={{ once: true, amount: 0.2 }}
-          className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          <div className="hidden lg:block absolute top-16 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-
-          {steps.map((step) => (
-            <motion.div key={step.number} variants={itemVariants} className="h-full">
-              <TiltCard intensity={5} className="h-full">
-                <div className="card-studio card-studio-hover p-6 pt-8 relative h-full !border-white/0 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="w-12 h-12 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center">
-                      <step.icon className="w-5 h-5 text-brand-600" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-                    <span className="text-4xl font-bold font-display text-brand-100 select-none">
-                      {step.number}
-                    </span>
-                  </div>
-                  <h3 className="font-bold font-poppins text-lg text-ink-900 mb-2">{step.title}</h3>
-                  <p className="text-ink-500 text-sm leading-relaxed">{step.description}</p>
-                </div>
-              </TiltCard>
-            </motion.div>
+        <ol className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 mt-14">
+          <span aria-hidden="true" className="hidden lg:block absolute left-11 right-[12%] top-[38px] h-px bg-line" />
+          {steps.map((s, i) => (
+            <motion.li
+              key={s.n}
+              className="relative"
+              {...(reduceMotion
+                ? {}
+                : {
+                    initial: { opacity: 0, y: 16 },
+                    whileInView: { opacity: 1, y: 0 },
+                    viewport: { once: true, amount: 0.4 },
+                    transition: { duration: 0.5, delay: i * 0.08 },
+                  })}
+            >
+              <div className="relative w-[76px] h-[76px] rounded-[18px] bg-navy text-white grid place-items-center mb-6">
+                <s.icon className="w-[26px] h-[26px]" strokeWidth={1.75} aria-hidden="true" />
+                <span className="absolute -top-2.5 -right-2.5 w-[26px] h-[26px] rounded-full bg-leaf text-[#04150B] grid place-items-center text-xs font-semibold border-[3px] border-white">
+                  {s.n}
+                </span>
+              </div>
+              <h3 className="text-[1.4rem] text-ink-900 mb-2">{s.title}</h3>
+              <p className="text-ink-500 text-[0.94rem] leading-relaxed">{s.text}</p>
+            </motion.li>
           ))}
-        </motion.div>
+        </ol>
       </div>
     </section>
   );

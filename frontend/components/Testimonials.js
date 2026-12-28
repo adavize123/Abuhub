@@ -1,35 +1,28 @@
 /**
- * Testimonials Section
- * Client quotes in the dark studio theme
+ * Testimonials — v5
+ * "In their own words": white cards with a green serif quote mark, the
+ * quote set in Fraunces, and a navy initials avatar.
  */
 
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { fetchTestimonials } from '../lib/api/client';
-import TiltCard from './TiltCard';
 
 const fallback = [
-  {
-    id: 't1',
-    name: 'Mariam Ali',
-    role: 'Founder, StartupX',
-    quote: 'Abuhub built our MVP in record time — excellent communication and quality that felt like an in-house team.',
-  },
-  {
-    id: 't2',
-    name: 'Omar Hassan',
-    role: 'CTO, FinServe',
-    quote: 'Their team delivered a polished product our customers love, and the data dashboards keep us focused.',
-  },
-  {
-    id: 't3',
-    name: 'Leila N.',
-    role: 'Head of Product, RetailCo',
-    quote: 'Professional, fast, and highly skilled. Abuhub feels like a growth partner, not just a vendor.',
-  },
+  { id: 't1', name: 'Mariam Ali', role: 'Founder, StartupX', quote: 'ABUHUB built our MVP in record time, with excellent communication and quality.' },
+  { id: 't2', name: 'Omar Hassan', role: 'CTO, FinServe', quote: 'Their team delivered a polished product that customers love.' },
+  { id: 't3', name: 'Leila N.', role: 'Head of Product, RetailCo', quote: 'Professional, fast, and highly skilled. Recommended.' },
 ];
+
+const initials = (name = '') =>
+  name
+    .replace(/\./g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('') || '•';
 
 export default function Testimonials() {
   const [items, setItems] = useState(fallback);
@@ -37,66 +30,69 @@ export default function Testimonials() {
 
   useEffect(() => {
     let mounted = true;
-    fetchTestimonials()
-      .then((data) => {
-        if (mounted && Array.isArray(data) && data.length > 0) setItems(data);
-      })
-      .catch(() => {
-        /* keep fallback */
-      });
-    return () => (mounted = false);
+    fetchTestimonialsSafe().then((data) => {
+      if (mounted && data.length) setItems(data.slice(0, 3));
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const container = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } };
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.5 } },
-  };
-
   return (
-    <section id="testimonials" aria-labelledby="testimonials-title" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-white">
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="brand-blob w-[26rem] h-[26rem] bg-white/[0.025] -top-20 -right-24" />
-      </div>
-
-      <div className="relative max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <span className="eyebrow-studio">Client voices</span>
-          <h2 id="testimonials-title" className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">
-            What our partners say
-          </h2>
-          <p className="text-ink-500 text-lg">Real feedback from businesses who trust Abuhub</p>
+    <section id="testimonials" aria-labelledby="testimonials-title" className="section">
+      <div className="container-site">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+          <div>
+            <p className="eyebrow-studio mb-4">Client stories</p>
+            <h2 id="testimonials-title" className="heading-lg">
+              In their own words.
+            </h2>
+          </div>
         </div>
-        <motion.div
-          variants={container}
-          initial={reduceMotion ? 'visible' : 'hidden'}
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {items.map((t) => (
-            <motion.div key={t.id} variants={item}>
-              <TiltCard intensity={5}>
-                <blockquote className="card-studio card-studio-hover p-7 flex flex-col h-full" aria-label={`Testimonial from ${t.name}`}>
-                  <div className="text-brand-600 text-4xl font-serif leading-none mb-3" aria-hidden="true">
-                    &ldquo;
-                  </div>
-                  <p className="text-ink-600 mb-6 leading-relaxed flex-1">{t.quote}</p>
-                  <footer className="flex items-center gap-3 pt-4 border-t border-ink-100">
-                    <span className="w-10 h-10 rounded-full bg-brand-gradient flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                      {t.name?.charAt(0) || '•'}
-                    </span>
-                    <span className="text-sm">
-                      <span className="block text-ink-900 font-semibold">{t.name}</span>
-                      {t.role && <span className="text-ink-400">{t.role}</span>}
-                    </span>
-                  </footer>
-                </blockquote>
-              </TiltCard>
-            </motion.div>
+
+        <div className="grid md:grid-cols-3 gap-[18px]">
+          {items.map((t, i) => (
+            <motion.figure
+              key={t.id}
+              className="card-studio p-7 flex flex-col"
+              {...(reduceMotion
+                ? {}
+                : {
+                    initial: { opacity: 0, y: 16 },
+                    whileInView: { opacity: 1, y: 0 },
+                    viewport: { once: true, amount: 0.3 },
+                    transition: { duration: 0.5, delay: i * 0.08 },
+                  })}
+            >
+              <span aria-hidden="true" className="font-serif-display text-[3.4rem] leading-[0.6] h-7 text-brand-600">
+                &ldquo;
+              </span>
+              <blockquote className="font-serif-display !font-medium text-[1.25rem] leading-[1.45] tracking-[-0.01em] text-ink-900 flex-1 mt-3.5 mb-6">
+                {t.quote}
+              </blockquote>
+              <figcaption className="flex items-center gap-3 border-t border-line pt-4">
+                <span className="w-[42px] h-[42px] rounded-full bg-navy text-white grid place-items-center text-sm font-semibold flex-shrink-0">
+                  {initials(t.name)}
+                </span>
+                <span>
+                  <span className="block text-[0.94rem] font-semibold text-ink-900">{t.name}</span>
+                  {t.role && <span className="block text-[0.82rem] text-ink-500">{t.role}</span>}
+                </span>
+              </figcaption>
+            </motion.figure>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
+}
+
+async function fetchTestimonialsSafe() {
+  try {
+    const { fetchTestimonials } = await import('../lib/api/client');
+    const data = await fetchTestimonials();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
 }

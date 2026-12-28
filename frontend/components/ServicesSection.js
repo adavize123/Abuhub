@@ -1,163 +1,148 @@
 /**
- * Services Section Component
- * Light cards with interactive tilt
+ * Services Section — v5
+ * Live services from the API as white cards: navy icon tile, Fraunces
+ * title, short description and a JetBrains Mono "stack" footer strip.
  */
 
-"use client";
+'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { fetchServices } from '../lib/api/client';
-import { useScrollAnimation } from '../lib/hooks/useScrollAnimation';
 import { getServiceIcon } from '../lib/serviceIcons';
-import TiltCard from './TiltCard';
 
-function ServiceCardSkeletonDark() {
+/* Presentation-only extras keyed by service name */
+const EXTRAS = {
+  'web development': { stack: ['Next.js', 'React', 'Node', 'Firebase'], tag: 'Most requested' },
+  'app development': { stack: ['React Native', 'Flutter', 'Expo'] },
+  'ui/ux design': { stack: ['Figma', 'Prototyping', 'Design systems'] },
+  'data analysis': { stack: ['Python', 'SQL', 'Power BI'] },
+  'ai training': { stack: ['Workshops', 'Cohorts', '1:1'], tag: 'New' },
+  'business support': { stack: ['Strategy', 'Operations', 'Growth'] },
+};
+const extrasFor = (name) => EXTRAS[(name || '').trim().toLowerCase()] || {};
+
+const ORDER = ['web development', 'app development', 'ui/ux design', 'data analysis', 'ai training', 'business support'];
+const sortServices = (list) =>
+  [...list].sort((a, b) => {
+    const ia = ORDER.indexOf((a.serviceName || '').toLowerCase());
+    const ib = ORDER.indexOf((b.serviceName || '').toLowerCase());
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+
+function CardSkeleton() {
   return (
-    <div className="card-studio p-8 animate-pulse">
-      <div className="w-16 h-16 rounded-2xl bg-canvas mb-6" />
-      <div className="h-5 bg-canvas rounded mb-3 w-2/3" />
-      <div className="space-y-2 mb-6">
-        <div className="h-3 bg-canvas rounded" />
-        <div className="h-3 bg-canvas rounded w-5/6" />
-      </div>
-      <div className="h-4 bg-canvas rounded w-1/3" />
+    <div className="card-studio p-6 sm:p-7 animate-pulse">
+      <div className="w-11 h-11 rounded-xl bg-canvas-2 mb-5" />
+      <div className="h-6 bg-canvas-2 rounded mb-3 w-2/3" />
+      <div className="h-3 bg-canvas-2 rounded mb-2" />
+      <div className="h-3 bg-canvas-2 rounded w-5/6" />
+      <div className="h-10 bg-canvas rounded-xl mt-6" />
     </div>
+  );
+}
+
+export function ServiceCard({ service, index = 0 }) {
+  const Icon = getServiceIcon(service.serviceName);
+  const { stack, tag } = extrasFor(service.serviceName);
+  return (
+    <Link
+      href={`/services/view?id=${encodeURIComponent(service.id)}`}
+      className="card-studio card-studio-hover group p-6 sm:p-7 h-full flex flex-col"
+    >
+      <div className="flex items-center justify-between mb-5">
+        <span className="icon-tile">
+          <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        {tag && <span className="pill-mint">{tag}</span>}
+      </div>
+      <h3 className="text-[1.55rem] leading-tight text-ink-900 mb-2.5 group-hover:text-brand-700 transition-colors">
+        {service.serviceName}
+      </h3>
+      <p className="text-ink-500 text-[0.94rem] leading-relaxed flex-1 line-clamp-3">
+        {service.shortDescription || service.description}
+      </p>
+      {stack ? (
+        <div className="card-foot">
+          {stack.map((s, i) => (
+            <span key={s}>
+              {i > 0 && <span className="text-[#B5AE9D] mr-2">/</span>}
+              {s}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="card-foot">{service.pricing || 'Custom quote'}</div>
+      )}
+      <span className="sr-only">Learn more about {service.serviceName} (item {index + 1})</span>
+    </Link>
   );
 }
 
 export default function ServicesSection() {
   const [services, setServices] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [ref, isVisible] = useScrollAnimation({ threshold: 0.2 });
-
-  useEffect(() => {
-    const getServices = async () => {
-      try {
-        const data = await fetchServices({ isActive: true });
-        if (!data || data.length === 0) {
-          setServices(defaultServices);
-        } else {
-          setServices(data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch services:', error);
-        setServices(defaultServices);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    getServices();
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30, scale: 0.96 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, type: 'spring', stiffness: 100 } },
-  };
-
   const reduceMotion = useReducedMotion();
 
+  useEffect(() => {
+    let mounted = true;
+    fetchServices({ isActive: true })
+      .then((data) => mounted && setServices(data && data.length ? sortServices(data) : defaultServices))
+      .catch(() => mounted && setServices(defaultServices))
+      .finally(() => mounted && setIsLoading(false));
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
-    <section ref={ref} id="services" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Ambient light — keeps the section from reading as a flat black void */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="brand-blob w-[28rem] h-[28rem] bg-brand-600/[0.07] top-0 right-0" />
-        <div className="absolute inset-0 bg-light-sweep opacity-40" />
-      </div>
+    <section id="services" aria-labelledby="services-title" className="section">
+      <div className="container-site">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <p className="eyebrow-studio mb-4">What we do</p>
+            <h2 id="services-title" className="heading-lg">
+              Six disciplines.
+              <br />
+              One team that ships.
+            </h2>
+            <p className="lead mt-4">
+              Strategy, design, engineering and data under one roof, so nothing gets lost between agencies.
+            </p>
+          </div>
+          <Link href="/#contact" className="btn-pill-ghost self-start md:self-auto">
+            Discuss your project
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
 
-      <div className="relative max-w-6xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-16 max-w-2xl"
-        >
-          <span className="eyebrow-studio">What we do</span>
-          <h2 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">
-            Services built to move your business forward
-          </h2>
-          <p className="text-ink-500 text-lg">
-            From first sketch to shipped product — full-stack digital solutions, backed by
-            data and delivered with real business context.
-          </p>
-        </motion.div>
-
-        {/* Services Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
             {[...Array(6)].map((_, i) => (
-              <ServiceCardSkeletonDark key={i} />
+              <CardSkeleton key={i} />
             ))}
           </div>
         ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView={isVisible ? 'visible' : 'hidden'}
-            viewport={{ once: true, amount: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
-          >
-            {services.map((service, index) => {
-              const ServiceIcon = getServiceIcon(service.serviceName);
-              return (
-              <motion.div key={service.id} variants={cardVariants} className="group h-full">
-                <TiltCard intensity={6} className="h-full">
-                  <div className="card-studio card-studio-hover p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer">
-                    {/* Icon */}
-                    <div className="w-14 h-14 rounded-2xl bg-canvas border border-ink-100 flex items-center justify-center mb-6 group-hover:bg-brand-50 group-hover:border-brand-200 transition-colors duration-300">
-                      <motion.div
-                        aria-hidden="true"
-                        animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
-                        transition={reduceMotion ? undefined : { duration: 3, repeat: Infinity, delay: index * 0.15 }}
-                      >
-                        <ServiceIcon className="w-6 h-6 text-brand-600" strokeWidth={1.75} />
-                      </motion.div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1">
-                      <Link href={`/services/view?id=${encodeURIComponent(service.id)}`}>
-                        <h3 className="text-xl font-bold font-poppins mb-3 text-ink-900 group-hover:text-brand-700 transition-colors duration-300">
-                          {service.serviceName}
-                        </h3>
-                      </Link>
-                      <p className="text-ink-500 mb-6 line-clamp-3 leading-relaxed">
-                        {service.shortDescription || service.description}
-                      </p>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="flex justify-between items-center pt-5 border-t border-ink-100">
-                      <span className="text-brand-600 font-semibold text-sm">
-                        {service.pricing || 'Contact for pricing'}
-                      </span>
-                      <Link href="#contact">
-                        <motion.span
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-50 text-brand-700 text-sm font-semibold group-hover:bg-brand-600 group-hover:text-white transition-all duration-300"
-                          whileHover={reduceMotion ? {} : { x: 3 }}
-                          whileTap={reduceMotion ? {} : { scale: 0.97 }}
-                          aria-label={`Enquire about ${service.serviceName}`}
-                        >
-                          Enquire
-                          <span aria-hidden="true">→</span>
-                        </motion.span>
-                      </Link>
-                    </div>
-                  </div>
-                </TiltCard>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
+            {services.map((service, index) => (
+              <motion.div
+                key={service.id}
+                className="h-full"
+                {...(reduceMotion
+                  ? {}
+                  : {
+                      initial: { opacity: 0, y: 18 },
+                      whileInView: { opacity: 1, y: 0 },
+                      viewport: { once: true, amount: 0.2 },
+                      transition: { duration: 0.5, delay: (index % 3) * 0.07 },
+                    })}
+              >
+                <ServiceCard service={service} index={index} />
               </motion.div>
-              );
-            })}
-          </motion.div>
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -165,47 +150,10 @@ export default function ServicesSection() {
 }
 
 const defaultServices = [
-  {
-    id: '1',
-    serviceName: 'Web Development',
-    shortDescription:
-      'Fast, accessible, conversion-focused websites and web apps — from marketing sites to full SaaS platforms.',
-    icon: '🌐',
-    pricing: 'Custom Quote',
-  },
-  {
-    id: '2',
-    serviceName: 'App Development',
-    shortDescription: 'Native and cross-platform mobile apps designed for retention and built for scale.',
-    icon: '📱',
-    pricing: 'Custom Quote',
-  },
-  {
-    id: '3',
-    serviceName: 'AI Training',
-    shortDescription: 'Practical AI adoption — from staff training to embedding AI features in your product.',
-    icon: '🤖',
-    pricing: 'Contact us',
-  },
-  {
-    id: '4',
-    serviceName: 'Data Analysis',
-    shortDescription: 'Turn scattered data into dashboards and decisions your leadership team can act on.',
-    icon: '📊',
-    pricing: 'Custom Quote',
-  },
-  {
-    id: '5',
-    serviceName: 'Business Support',
-    shortDescription: 'Strategy, process and operations guidance to help your business scale sustainably.',
-    icon: '💼',
-    pricing: 'Contact us',
-  },
-  {
-    id: '6',
-    serviceName: 'UI/UX Design',
-    shortDescription: 'Research-led product design that makes your digital experience feel effortless.',
-    icon: '🎨',
-    pricing: 'Custom Quote',
-  },
+  { id: '1', serviceName: 'Web Development', shortDescription: 'Fast, accessible websites and web apps built on modern frameworks.' },
+  { id: '2', serviceName: 'App Development', shortDescription: 'Native and cross-platform mobile apps your customers will keep.' },
+  { id: '3', serviceName: 'UI/UX Design', shortDescription: 'Research-led interfaces that are clear, intuitive and on-brand.' },
+  { id: '4', serviceName: 'Data Analysis', shortDescription: 'Dashboards and insight from the data your business already has.' },
+  { id: '5', serviceName: 'AI Training', shortDescription: 'Hands-on AI and machine-learning training for teams and individuals.' },
+  { id: '6', serviceName: 'Business Support', shortDescription: 'Strategic guidance and ongoing support as your business grows.' },
 ];

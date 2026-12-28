@@ -9,7 +9,6 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { submitContactForm } from '../lib/api/client';
-import { useScrollAnimation } from '../lib/hooks/useScrollAnimation';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '2349016879145'; // 09016879145 in international format, no leading 0
@@ -18,7 +17,7 @@ const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponen
 const contactPoints = [
   { icon: Mail, label: 'Email us', value: 'abuhubtech@outlook.com', href: 'mailto:abuhubtech@outlook.com' },
   { icon: Phone, label: 'Call / WhatsApp', value: '0901 687 9145', href: 'tel:+2349016879145' },
-  { icon: MapPin, label: 'Based in', value: 'Abuja, Nigeria — working worldwide' },
+  { icon: MapPin, label: 'Based in', value: 'Abuja, Nigeria · working worldwide' },
 ];
 
 export default function ContactSection() {
@@ -30,7 +29,6 @@ export default function ContactSection() {
   } = useForm({ mode: 'onBlur' });
 
   const [isSuccess, setIsSuccess] = useState(false);
-  const [ref, isVisible] = useScrollAnimation({ threshold: 0.3 });
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -54,105 +52,88 @@ export default function ContactSection() {
   };
 
   return (
-    <section ref={ref} id="contact" className="py-24 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <span className="eyebrow-studio">Let&apos;s talk</span>
-          <h2 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">
-            Get in touch
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="container-site">
+        <div className="max-w-2xl mb-12">
+          <p className="eyebrow-studio mb-4">Let&apos;s talk</p>
+          <h2 id="contact-title" className="heading-lg">
+            Have a project in mind?
           </h2>
-          <p className="text-ink-500 text-lg max-w-2xl mx-auto">
-            Have a project in mind? Tell us about it and we&apos;ll reply within one business day.
-          </p>
-        </motion.div>
+          <p className="lead mt-4">Tell us about it and we&apos;ll reply within one working day.</p>
+        </div>
 
-        <div className="grid lg:grid-cols-[0.8fr,1.2fr] gap-8">
-          {/* Contact info panel */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="hero-card !rounded-3xl p-8 flex flex-col justify-between"
-          >
-            <div className="relative">
-              <h3 className="text-2xl font-bold font-poppins mb-3 text-ink-900">Let&apos;s build together</h3>
-              <p className="text-ink-600 mb-8 leading-relaxed">
-                Whether you have a full brief or just an idea on a napkin, our team is ready
-                to help you shape it into a plan.
-              </p>
-              <div className="space-y-5 mb-8">
-                {contactPoints.map((c) => {
-                  const Wrapper = c.href ? 'a' : 'div';
-                  return (
-                    <Wrapper
-                      key={c.label}
-                      {...(c.href ? { href: c.href } : {})}
-                      className={`flex items-start gap-3 ${c.href ? 'group -m-2 p-2 rounded-xl hover:bg-ink-50 transition-colors' : ''}`}
-                    >
-                      <span className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center flex-shrink-0">
-                        <c.icon className="w-[18px] h-[18px] text-brand-600" strokeWidth={1.75} aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-ink-500 text-xs uppercase tracking-wider">{c.label}</p>
-                        <p className={`text-ink-900 font-medium ${c.href ? 'group-hover:text-brand-700 transition-colors' : ''}`}>
-                          {c.value}
-                        </p>
-                      </div>
-                    </Wrapper>
-                  );
-                })}
-              </div>
-
-              {/* WhatsApp CTA */}
-              <a
-                href={WHATSAPP_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-full font-semibold text-ink-900 bg-[#25D366] hover:bg-[#1fbd5a] transition-all duration-300 hover:scale-[1.02] active:scale-95"
-              >
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-                  <path d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.5 1.33 5.02L2 22l5.1-1.34A9.95 9.95 0 0012.04 22c5.52 0 10-4.48 10-10s-4.48-10-10-10zm0 18.17c-1.6 0-3.17-.43-4.54-1.24l-.33-.19-3.03.8.81-2.95-.21-.3A8.17 8.17 0 013.87 12c0-4.5 3.66-8.17 8.17-8.17S20.21 7.5 20.21 12s-3.66 8.17-8.17 8.17zm4.48-6.12c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.56.12-.17.25-.64.8-.78.96-.14.17-.29.19-.53.06-.25-.12-1.03-.38-1.96-1.21-.72-.65-1.21-1.44-1.35-1.69-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.36-.77-1.86-.2-.49-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12 .17 1.73 2.64 4.19 3.71.59.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.14-1.18-.06-.1-.23-.16-.48-.28z" />
-                </svg>
-                Chat on WhatsApp
-              </a>
-            </div>
-            <div className="relative studio-divider-light my-8" />
-            <p className="relative text-ink-500 text-sm">
-              Prefer async? Reach us by email any time — we typically respond within one business day.
+        <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-[18px]">
+          {/* Contact info panel (navy) */}
+          <div className="band-ink p-8 sm:p-10 flex flex-col">
+            <h3 className="text-[1.75rem] leading-tight mb-3">Let&apos;s build together</h3>
+            <p className="text-white/70 mb-8 leading-relaxed">
+              A full brief or just an idea on a napkin: either way, we&apos;ll help you shape it into a plan.
             </p>
-          </motion.div>
+            <ul className="space-y-2 mb-8">
+              {contactPoints.map((c) => {
+                const inner = (
+                  <>
+                    <span className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 grid place-items-center flex-shrink-0">
+                      <c.icon className="w-[18px] h-[18px] text-leaf" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/50">{c.label}</span>
+                      <span className="block text-white font-medium">{c.value}</span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={c.label}>
+                    {c.href ? (
+                      <a href={c.href} className="flex items-center gap-3 -mx-2 p-2 rounded-xl hover:bg-white/[0.05] transition-colors">
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-3 -mx-2 p-2">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <a
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-base w-full mt-auto text-[#04150B] bg-[#25D366] hover:bg-[#1fbd5a]"
+            >
+              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
+                <path d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.5 1.33 5.02L2 22l5.1-1.34A9.95 9.95 0 0012.04 22c5.52 0 10-4.48 10-10s-4.48-10-10-10zm0 18.17c-1.6 0-3.17-.43-4.54-1.24l-.33-.19-3.03.8.81-2.95-.21-.3A8.17 8.17 0 013.87 12c0-4.5 3.66-8.17 8.17-8.17S20.21 7.5 20.21 12s-3.66 8.17-8.17 8.17zm4.48-6.12c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.56.12-.17.25-.64.8-.78.96-.14.17-.29.19-.53.06-.25-.12-1.03-.38-1.96-1.21-.72-.65-1.21-1.44-1.35-1.69-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.36-.77-1.86-.2-.49-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.71.59.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.14-1.18-.06-.1-.23-.16-.48-.28z" />
+              </svg>
+              Chat on WhatsApp
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
 
           {/* Form */}
           <motion.form
             variants={containerVariants}
             initial="hidden"
-            whileInView={isVisible ? 'visible' : 'hidden'}
+            whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             onSubmit={handleSubmit(onSubmit)}
-            className="card-studio p-8 md:p-10 space-y-5"
+            noValidate
+            className="card-studio p-7 sm:p-10 space-y-5"
           >
             {isSuccess && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="bg-brand-50 border border-brand-200 rounded-xl p-4 text-center"
-              >
-                <p className="text-brand-600 font-semibold">✓ Message sent successfully! We&apos;ll be in touch soon.</p>
-              </motion.div>
+              <div role="status" className="bg-mint border border-brand-200 rounded-xl p-4 text-center">
+                <p className="text-brand-700 font-semibold">✓ Message sent. We&apos;ll be in touch within one working day.</p>
+              </div>
             )}
 
             <div className="grid sm:grid-cols-2 gap-5">
               <motion.div variants={itemVariants}>
-                <label className="label-studio">Name</label>
+                <label htmlFor="contact-name" className="label-studio">Name</label>
                 <input
+                  id="contact-name"
                   type="text"
+                  autoComplete="name"
+                  aria-invalid={errors.name ? 'true' : 'false'}
                   {...register('name', {
                     required: 'Name is required',
                     minLength: { value: 2, message: 'Name must be at least 2 characters' },
@@ -160,13 +141,16 @@ export default function ContactSection() {
                   className="input-studio"
                   placeholder="Your name"
                 />
-                {errors.name && <p className="text-red-400 text-xs mt-2">{errors.name.message}</p>}
+                {errors.name && <p className="text-red-600 text-xs mt-2">{errors.name.message}</p>}
               </motion.div>
 
               <motion.div variants={itemVariants}>
-                <label className="label-studio">Email</label>
+                <label htmlFor="contact-email" className="label-studio">Email</label>
                 <input
+                  id="contact-email"
                   type="email"
+                  autoComplete="email"
+                  aria-invalid={errors.email ? 'true' : 'false'}
                   {...register('email', {
                     required: 'Email is required',
                     pattern: {
@@ -175,49 +159,44 @@ export default function ContactSection() {
                     },
                   })}
                   className="input-studio"
-                  placeholder="your@email.com"
+                  placeholder="you@company.com"
                 />
-                {errors.email && <p className="text-red-400 text-xs mt-2">{errors.email.message}</p>}
+                {errors.email && <p className="text-red-600 text-xs mt-2">{errors.email.message}</p>}
               </motion.div>
             </div>
 
             <motion.div variants={itemVariants}>
-              <label className="label-studio">Service Interest</label>
-              <select {...register('serviceInterested')} className="input-studio">
-                <option value="" className="bg-ink-900">Select a service</option>
-                <option value="web_development" className="bg-ink-900">Web Development</option>
-                <option value="app_development" className="bg-ink-900">App Development</option>
-                <option value="ai_training" className="bg-ink-900">AI Training</option>
-                <option value="data_analysis" className="bg-ink-900">Data Analysis</option>
-                <option value="business_support" className="bg-ink-900">Business Support</option>
-                <option value="ui_ux_design" className="bg-ink-900">UI/UX Design</option>
-                <option value="other" className="bg-ink-900">Other</option>
+              <label htmlFor="contact-service" className="label-studio">What do you need?</label>
+              <select id="contact-service" {...register('serviceInterested')} className="input-studio">
+                <option value="">Select a service</option>
+                <option value="web_development">Web Development</option>
+                <option value="app_development">App Development</option>
+                <option value="ui_ux_design">UI/UX Design</option>
+                <option value="data_analysis">Data Analysis</option>
+                <option value="ai_training">AI Training</option>
+                <option value="business_support">Business Support</option>
+                <option value="other">Something else</option>
               </select>
             </motion.div>
 
             <motion.div variants={itemVariants}>
-              <label className="label-studio">Message</label>
+              <label htmlFor="contact-message" className="label-studio">Message</label>
               <textarea
+                id="contact-message"
+                aria-invalid={errors.message ? 'true' : 'false'}
                 {...register('message', {
                   required: 'Message is required',
                   minLength: { value: 10, message: 'Message must be at least 10 characters' },
                 })}
                 rows="5"
                 className="input-studio resize-none"
-                placeholder="Tell us about your project..."
+                placeholder="What are you building, and by when?"
               />
-              {errors.message && <p className="text-red-400 text-xs mt-2">{errors.message.message}</p>}
+              {errors.message && <p className="text-red-600 text-xs mt-2">{errors.message.message}</p>}
             </motion.div>
 
-            <motion.button
-              type="submit"
-              disabled={isSubmitting}
-              variants={itemVariants}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full btn-pill-brand !rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? 'Sending...' : 'Send Message'}
+            <motion.button type="submit" disabled={isSubmitting} variants={itemVariants} className="w-full btn-pill-solid">
+              {isSubmitting ? 'Sending…' : 'Send message'}
             </motion.button>
           </motion.form>
         </div>

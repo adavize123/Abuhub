@@ -1,7 +1,7 @@
 /**
- * Single Service Detail Page
- * Uses the Service model's id as the route param — Service has no slug column,
- * matching the simplest safe option (no schema change for a Phase 2 detail page).
+ * Single Service Page — v5
+ * Navy header with the service icon and description, a "how we deliver it"
+ * strip, related projects in browser frames, and the CTA panel.
  */
 
 'use client';
@@ -9,126 +9,146 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { fetchServiceById, fetchProjects } from '@/lib/api/client';
 import { getServiceIcon } from '@/lib/serviceIcons';
-import { toast } from 'react-toastify';
+import { ProjectFrame } from '@/components/WorkSection';
+import StatsCTASection from '@/components/StatsCTASection';
+
+const STEPS = [
+  { n: '01', title: 'Discover', text: 'Goals, users and constraints, turned into a clear scope and quote.' },
+  { n: '02', title: 'Design', text: 'Prototypes you can click through and test before we build.' },
+  { n: '03', title: 'Build', text: 'Weekly increments with a working demo at the end of each week.' },
+  { n: '04', title: 'Grow', text: 'Launch, measure and improve, with us on hand after go-live.' },
+];
 
 function ServiceDetailPageContent() {
-  // Static export: the item comes from the query string (?slug= / ?id=),
+  // Static export: the item comes from the query string (?id=),
   // so new content works without rebuilding the site.
   const searchParams = useSearchParams();
-  const params = { id: searchParams.get('id') };
+  const id = searchParams.get('id');
   const [service, setService] = useState(null);
-  const [relatedProjects, setRelatedProjects] = useState([]);
+  const [related, setRelated] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const load = async () => {
+    let mounted = true;
+    if (!id) {
+      setIsLoading(false);
+      return;
+    }
+    (async () => {
       try {
-        setIsLoading(true);
-        const data = await fetchServiceById(params.id);
+        const data = await fetchServiceById(id);
+        if (!mounted) return;
         setService(data);
         try {
           const projects = await fetchProjects({ publicationStatus: 'published', serviceId: data.id });
-          setRelatedProjects(projects || []);
+          if (mounted) setRelated((projects || []).slice(0, 4));
         } catch {
-          setRelatedProjects([]);
+          /* no related work */
         }
-      } catch (error) {
-        console.error('Failed to fetch service:', error);
-        toast.error('Failed to load service');
+      } catch {
+        if (mounted) setService(null);
       } finally {
-        setIsLoading(false);
+        if (mounted) setIsLoading(false);
       }
+    })();
+    return () => {
+      mounted = false;
     };
-    if (params.id) load();
-  }, [params.id]);
+  }, [id]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-32 flex items-center justify-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-          className="w-12 h-12 border-4 border-brand-500/20 border-t-brand-400 rounded-full"
-        />
+      <div className="bg-navy-band min-h-[50vh] pt-40" aria-busy="true">
+        <div className="container-site animate-pulse">
+          <div className="w-14 h-14 rounded-xl bg-white/10 mb-6" />
+          <div className="h-14 w-1/2 bg-white/10 rounded mb-4" />
+          <div className="h-5 w-2/3 bg-white/10 rounded" />
+        </div>
       </div>
     );
   }
 
   if (!service) {
     return (
-      <div className="min-h-screen pt-32 px-4">
-        <div className="max-w-3xl mx-auto text-center py-20">
-          <h1 className="text-3xl font-bold mb-4 text-ink-900 font-poppins">Service Not Found</h1>
-          <Link href="/#services" className="btn-pill-brand">
-            Back to Services
-          </Link>
-        </div>
+      <div className="container-site pt-40 pb-20 text-center max-w-xl">
+        <h1 className="heading-lg mb-4">Service not found</h1>
+        <Link href="/#services" className="btn-pill-solid">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to services
+        </Link>
       </div>
     );
   }
 
-  const ServiceIcon = getServiceIcon(service.serviceName);
+  const Icon = getServiceIcon(service.serviceName);
 
   return (
-    <div className="min-h-screen pt-28 sm:pt-32 pb-16">
-      <section className="relative px-3 sm:px-6">
-        <div className="hero-card max-w-5xl mx-auto py-16 sm:py-20 px-6 sm:px-10">
-          <div className="grain-overlay" aria-hidden="true" />
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-canvas border border-ink-100 flex items-center justify-center mb-6">
-              <ServiceIcon className="w-7 h-7 text-brand-600" strokeWidth={1.75} />
+    <>
+      <header className="bg-navy-band tex-leaf text-white pt-[8.5rem] pb-16 sm:pt-40 sm:pb-20">
+        <div className="container-site">
+          <Link href="/#services" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white mb-8">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> All services
+          </Link>
+          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-end">
+            <div>
+              <span className="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 grid place-items-center mb-6">
+                <Icon className="w-6 h-6 text-leaf" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <h1 className="text-[2.6rem] sm:text-6xl leading-[1.04] tracking-[-0.035em]">{service.serviceName}</h1>
+              <p className="text-lg text-white/75 leading-relaxed mt-5 max-w-2xl">{service.description || service.shortDescription}</p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-ink-900">
-              {service.serviceName}
-            </h1>
-            <p className="text-ink-600 text-lg leading-relaxed max-w-2xl">{service.description}</p>
+            <div className="panel-proof !p-6">
+              <p className="text-[0.69rem] font-semibold uppercase tracking-[0.16em] text-ink-500">Pricing</p>
+              <p className="font-serif-display text-2xl mt-1.5">{service.pricing || 'Custom quote'}</p>
+              <p className="text-sm text-ink-500 mt-2">Scoped to your goals after a free 30-minute call.</p>
+              <Link href="/#contact" className="btn-pill-solid w-full mt-5">
+                Enquire about {service.serviceName} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+        </div>
+      </header>
+
+      <section className="section" aria-labelledby="deliver-title">
+        <div className="container-site">
+          <p className="eyebrow-studio mb-4">How we deliver it</p>
+          <h2 id="deliver-title" className="heading-lg max-w-2xl">
+            Four steps, a demo every week.
+          </h2>
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-[18px] mt-10">
+            {STEPS.map((s) => (
+              <li key={s.n} className="card-studio p-6">
+                <span className="mono text-sm text-brand-600">{s.n}</span>
+                <h3 className="text-[1.35rem] text-ink-900 mt-3 mb-2">{s.title}</h3>
+                <p className="text-ink-500 text-[0.94rem] leading-relaxed">{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="card-studio p-8 mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
-        >
-          <div>
-            <p className="text-ink-500 text-xs uppercase tracking-wider mb-1">Pricing</p>
-            <p className="text-ink-900 font-semibold text-lg">{service.pricing || 'Contact for pricing'}</p>
-          </div>
-          <Link href="/#contact" className="btn-pill-brand inline-flex">
-            Enquire About This Service
-          </Link>
-        </motion.div>
-
-        {relatedProjects.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <h2 className="text-xl font-bold font-poppins text-ink-900 mb-5">Related Work</h2>
-            <div className="grid sm:grid-cols-2 gap-5">
-              {relatedProjects.map((p) => (
-                <Link key={p.id} href={`/projects/view?slug=${encodeURIComponent(p.slug || p.id)}`} className="group">
-                  <div className="card-studio card-studio-hover p-5">
-                    <h3 className="font-semibold text-ink-900 group-hover:text-brand-700 transition-colors">
-                      {p.title}
-                    </h3>
-                    <p className="text-ink-500 text-sm mt-1 line-clamp-2">{p.summary}</p>
-                  </div>
-                </Link>
+      {related.length > 0 && (
+        <section className="section bg-navy text-white tex-leaf" aria-labelledby="related-title">
+          <div className="container-site">
+            <p className="eyebrow-on-navy mb-4">Related work</p>
+            <h2 id="related-title" className="text-[2.15rem] sm:text-5xl leading-[1.06] mb-10">
+              {service.serviceName} we&apos;ve shipped.
+            </h2>
+            <div className="grid md:grid-cols-2 gap-[22px]">
+              {related.map((p) => (
+                <ProjectFrame key={p.id} project={p} />
               ))}
             </div>
-          </motion.div>
-        )}
+          </div>
+        </section>
+      )}
 
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-10">
-          <Link href="/#services" className="btn-pill-ghost inline-flex">
-            ← Back to Services
-          </Link>
-        </motion.div>
+      <div className={related.length > 0 ? 'pt-20 sm:pt-28' : ''}>
+        <StatsCTASection />
       </div>
-    </div>
+    </>
   );
 }
 

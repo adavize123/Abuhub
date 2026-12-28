@@ -1,16 +1,17 @@
 /**
  * Navigation Component
- * v3 — flat, minimal top bar (not a floating glass pill), inspired by
- * tryprofound.com's restrained editorial header: small logo mark, plain
- * text links, a ghost "Sign In" and a solid white primary CTA.
+ * v5 — cream bar with blur, SVG brand mark, plain text links with a green
+ * active underline, a navy "Start a project" button, and the signature
+ * navy → green stripe underneath.
  */
 
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import { ArrowRight, LogOut } from 'lucide-react';
+import BrandMark from './BrandMark';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 
@@ -20,6 +21,8 @@ export default function Navigation() {
   const [showLogoutPrompt, setShowLogoutPrompt] = useState(false);
   const userMenuRef = useRef(null);
   const router = useRouter();
+  const pathname = usePathname() || '/';
+  const isActive = (href) => (href.startsWith('/#') ? false : pathname === href || pathname.startsWith(href + '/'));
   const { isAuthenticated, user, logout, isLoading } = useAuth();
 
   const navLinks = [
@@ -85,13 +88,12 @@ export default function Navigation() {
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="fixed top-0 inset-x-0 z-50"
     >
-      <nav role="navigation" aria-label="Main navigation" className="nav-flat">
+      <div className="bg-canvas/[0.97] backdrop-blur-xl">
+      <nav role="navigation" aria-label="Main navigation" className="nav-flat container-site">
         {/* Logo */}
         <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2.5 shrink-0 group">
-          <span className="relative w-8 h-8 rounded-lg overflow-hidden bg-white ring-1 ring-ink-100 flex-shrink-0">
-            <Image src="/images/logo.png" alt="Abuhub" fill sizes="32px" className="object-cover" priority />
-          </span>
-          <span className="text-lg font-bold font-display text-ink-900 tracking-tight">
+          <BrandMark />
+          <span className="text-[1.3rem] font-bold font-inter text-ink-900 tracking-[-0.02em]">
             Abuhub
           </span>
         </Link>
@@ -102,10 +104,11 @@ export default function Navigation() {
             <Link
               key={link.href}
               href={link.href}
-              className="relative text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors duration-200 group"
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              className={`relative text-[0.94rem] transition-colors duration-200 group ${isActive(link.href) ? 'text-ink-900 font-medium' : 'text-ink-500 hover:text-ink-900'}`}
             >
               {link.name}
-              <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-brand-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
+              <span className={`absolute -bottom-2 left-0 right-0 h-0.5 rounded-full bg-brand-500 transition-transform duration-200 origin-left ${isActive(link.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
             </Link>
           ))}
         </div>
@@ -116,23 +119,24 @@ export default function Navigation() {
             <>
               <Link
                 href="/login"
-                className="text-sm font-medium text-ink-600 hover:text-ink-900 transition-colors"
+                className="text-[0.94rem] font-medium text-ink-900 hover:text-brand-700 transition-colors"
               >
-                Sign In
+                Log in
               </Link>
-              <Link href="/signup" className="btn-pill-brand !px-5 !py-2.5 text-sm">
+              <Link href="/#contact" className="btn-pill-solid !h-11">
                 Start a project
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </>
           ) : (
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-ink-100 bg-white hover:border-ink-200 transition-all"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-line bg-white hover:border-ink-300 transition-all"
                 aria-haspopup="true"
                 aria-expanded={isUserMenuOpen}
               >
-                <div className="w-7 h-7 rounded-full bg-brand-gradient flex items-center justify-center text-white font-semibold text-xs">
+                <div className="w-7 h-7 rounded-full bg-navy flex items-center justify-center text-white font-semibold text-xs">
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <span className="text-ink-700 text-sm font-medium">
@@ -147,23 +151,23 @@ export default function Navigation() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-ink-100 overflow-hidden shadow-soft"
+                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl border border-line overflow-hidden shadow-soft"
                   >
-                    <div className="px-4 py-3 border-b border-ink-100">
+                    <div className="px-4 py-3 border-b border-line">
                       <p className="text-ink-900 font-semibold text-sm">{user?.name}</p>
                       <p className="text-ink-400 text-xs truncate">{user?.email}</p>
                     </div>
                     <div className="py-2">
                       <Link
                         href="/dashboard"
-                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
+                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-mint transition-all text-sm"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Dashboard
                       </Link>
                       <Link
                         href="/profile"
-                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
+                        className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-mint transition-all text-sm"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Profile
@@ -171,14 +175,14 @@ export default function Navigation() {
                       {String(user?.role || '').toLowerCase() === 'admin' && (
                         <Link
                           href="/admin"
-                          className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-brand-50 transition-all text-sm"
+                          className="block px-4 py-2 text-ink-600 hover:text-brand-700 hover:bg-mint transition-all text-sm"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Admin Panel
                         </Link>
                       )}
                     </div>
-                    <div className="border-t border-ink-100 py-2">
+                    <div className="border-t border-line py-2">
                       <button
                         onClick={handleLogout}
                         className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition-all text-sm"
@@ -206,6 +210,8 @@ export default function Navigation() {
           <span className={`h-0.5 w-5 bg-ink-900 transition-transform duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
         </button>
       </nav>
+      </div>
+      <div className="stripe-brand" aria-hidden="true" />
 
       {/* Mobile Navigation */}
       <AnimatePresence>
@@ -215,7 +221,7 @@ export default function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white/95 border-b border-ink-100 backdrop-blur-2xl shadow-soft overflow-hidden"
+            className="md:hidden bg-canvas/95 border-b border-line backdrop-blur-2xl shadow-soft overflow-hidden"
           >
             <div className="p-4 space-y-1">
               {navLinks.map((link) => (
@@ -228,7 +234,7 @@ export default function Navigation() {
                   {link.name}
                 </Link>
               ))}
-              <div className="border-t border-ink-100 pt-3 mt-3 space-y-2">
+              <div className="border-t border-line pt-3 mt-3 space-y-2">
                 {!isLoading && !isAuthenticated ? (
                   <>
                     <Link
@@ -236,11 +242,11 @@ export default function Navigation() {
                       className="block px-3 py-2.5 text-ink-700 hover:text-ink-900 rounded-xl hover:bg-canvas transition-all font-medium"
                       onClick={() => setIsOpen(false)}
                     >
-                      Sign In
+                      Log in
                     </Link>
                     <Link
-                      href="/signup"
-                      className="flex w-full px-4 py-3 btn-pill-brand"
+                      href="/#contact"
+                      className="w-full btn-pill-solid"
                       onClick={() => setIsOpen(false)}
                     >
                       Start a project
@@ -296,7 +302,7 @@ export default function Navigation() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-950/40 backdrop-blur-sm px-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-navy/40 backdrop-blur-sm px-4"
             onClick={() => setShowLogoutPrompt(false)}
             role="dialog"
             aria-modal="true"
@@ -310,10 +316,10 @@ export default function Navigation() {
               onClick={(e) => e.stopPropagation()}
               className="card-studio w-full max-w-sm p-6 sm:p-7 text-center"
             >
-              <div className="w-12 h-12 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl" aria-hidden="true">👋</span>
+              <div className="icon-tile w-12 h-12 mx-auto mb-4">
+                <LogOut className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h2 id="logout-prompt-title" className="text-lg font-bold font-display text-ink-900 mb-2">
+              <h2 id="logout-prompt-title" className="text-xl text-ink-900 mb-2">
                 Heading back home?
               </h2>
               <p className="text-ink-500 text-sm mb-6">

@@ -4,16 +4,23 @@
  */
 
 import '../styles/globals.css';
-import { Bricolage_Grotesque, Inter } from 'next/font/google';
+import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import Layout from '../components/Layout';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// Display face for headings: a friendly, characterful grotesque
-const display = Bricolage_Grotesque({
+// Display face for headings: Fraunces, an optical-size serif
+const display = Fraunces({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
+  style: ['normal', 'italic'],
   variable: '--font-display',
+});
+
+// Numbers, metrics and small technical labels
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500'],
+  variable: '--font-mono',
 });
 
 const inter = Inter({
@@ -64,7 +71,7 @@ export const metadata = {
  */
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${inter.variable}`}>
+    <html lang="en" className={`${display.variable} ${inter.variable} ${mono.variable}`}>
       <body className="bg-canvas text-ink-900 font-inter">
         <Layout>{children}</Layout>
         <ToastContainer

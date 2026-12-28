@@ -1,30 +1,33 @@
 /**
- * Blog Listing Page
- * Displays all published blog posts with filtering and animations
+ * Blog Listing Page — v5
+ * Navy header, category filter chips, and article cards with Fraunces
+ * titles and a mono meta row.
  */
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { fetchBlogPosts } from '@/lib/api/client';
-import { useScrollAnimation } from '@/lib/hooks/useScrollAnimation';
-import TiltCard from '@/components/TiltCard';
-import { FileText } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
+import BrandMark from '@/components/BrandMark';
 
-function BlogPostSkeletonDark() {
+const CATEGORIES = ['all', 'Web Development', 'App Development', 'Data Analysis', 'AI Training'];
+
+export const formatDate = (d, month = 'short') =>
+  d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric' }) : '';
+export const readMinutes = (text = '') => Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 200));
+
+function Skeleton() {
   return (
     <div className="card-studio overflow-hidden animate-pulse">
-      <div className="h-48 bg-canvas" />
+      <div className="aspect-[16/9] bg-canvas-2" />
       <div className="p-6">
-        <div className="h-5 w-24 bg-canvas rounded-full mb-4" />
-        <div className="h-5 bg-canvas rounded mb-2" />
-        <div className="h-5 bg-canvas rounded w-3/4 mb-4" />
-        <div className="space-y-2 mb-4">
-          <div className="h-3 bg-canvas rounded" />
-          <div className="h-3 bg-canvas rounded w-5/6" />
-        </div>
+        <div className="h-3 w-24 bg-canvas-2 rounded mb-4" />
+        <div className="h-6 bg-canvas-2 rounded mb-2" />
+        <div className="h-6 bg-canvas-2 rounded w-2/3" />
       </div>
     </div>
   );
@@ -33,195 +36,124 @@ function BlogPostSkeletonDark() {
 export default function BlogPage() {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [category, setCategory] = useState('all');
   const [sortOrder, setSortOrder] = useState('desc');
-  const [ref, isVisible] = useScrollAnimation({ threshold: 0.2 });
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const getPosts = async () => {
-      try {
-        setIsLoading(true);
-        const params = {
-          status: 'published',
-          sort: sortOrder,
-          limit: 20,
-        };
-        if (selectedCategory !== 'all') {
-          params.category = selectedCategory;
-        }
-        const data = await fetchBlogPosts(params);
-        setPosts(data);
-      } catch (error) {
-        console.error('Failed to fetch posts:', error);
-        setPosts([]);
-      } finally {
-        setIsLoading(false);
-      }
+    let mounted = true;
+    setIsLoading(true);
+    const params = { status: 'published', sort: sortOrder, limit: 20 };
+    if (category !== 'all') params.category = category;
+    fetchBlogPosts(params)
+      .then((data) => mounted && setPosts(data || []))
+      .catch(() => mounted && setPosts([]))
+      .finally(() => mounted && setIsLoading(false));
+    return () => {
+      mounted = false;
     };
-
-    getPosts();
-  }, [selectedCategory, sortOrder]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, type: 'spring', stiffness: 100 } },
-  };
+  }, [category, sortOrder]);
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <section className="relative px-3 sm:px-6 pt-20 sm:pt-24">
-        <div className="hero-card max-w-7xl mx-auto py-16 sm:py-20 px-6 sm:px-10">
-          <div className="grain-overlay" aria-hidden="true" />
-          <div className="relative max-w-2xl">
-            <motion.span
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="badge-studio mb-4 inline-flex"
-            >
-              Insights
-            </motion.span>
-            <motion.h1
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-ink-900"
-            >
-              Blog &amp; Insights
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="text-ink-600 text-lg"
-            >
-              Practical articles on web, AI, data and building better digital products.
-            </motion.p>
+    <>
+      <PageHeader
+        eyebrow="Journal"
+        title="Notes from the studio."
+        lead="Practical articles on web, AI, data and building digital products people actually use."
+      />
+
+      <section className="section !pt-14" aria-label="Articles">
+        <div className="container-site">
+          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center mb-10">
+            <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter by category">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  aria-pressed={category === cat}
+                  className={`h-10 px-4 rounded-full text-sm font-medium border transition-colors ${
+                    category === cat ? 'bg-navy border-navy text-white' : 'bg-white border-line text-ink-600 hover:border-ink-400 hover:text-ink-900'
+                  }`}
+                >
+                  {cat === 'all' ? 'All posts' : cat}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-sm text-ink-500">
+              <span className="sr-only sm:not-sr-only">Sort</span>
+              <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="input-studio !w-auto !py-2 text-sm">
+                <option value="desc">Newest first</option>
+                <option value="asc">Oldest first</option>
+              </select>
+            </label>
           </div>
+
+          {isLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} />
+              ))}
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="card-studio p-12 text-center">
+              <p className="font-serif-display text-2xl text-ink-900 mb-2">Nothing here yet.</p>
+              <p className="text-ink-500">No posts in this category. Check back soon.</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
+              {posts.map((post, i) => (
+                <motion.article
+                  key={post.id}
+                  {...(reduceMotion
+                    ? {}
+                    : {
+                        initial: { opacity: 0, y: 16 },
+                        whileInView: { opacity: 1, y: 0 },
+                        viewport: { once: true, amount: 0.2 },
+                        transition: { duration: 0.45, delay: (i % 3) * 0.06 },
+                      })}
+                >
+                  <Link
+                    href={`/blog/post?id=${encodeURIComponent(post.slug || post.id)}`}
+                    className="group card-studio card-studio-hover overflow-hidden h-full flex flex-col"
+                  >
+                    <div className="aspect-[16/9] overflow-hidden bg-navy tex-leaf grid place-items-center">
+                      {post.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={post.imageUrl}
+                          alt=""
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <BrandMark onDark className="w-14 h-12 opacity-90" />
+                      )}
+                    </div>
+                    <div className="p-6 flex flex-col flex-1">
+                      {post.category && <span className="pill-mint self-start mb-3">{post.category}</span>}
+                      <h2 className="text-[1.45rem] leading-snug text-ink-900 group-hover:text-brand-700 transition-colors line-clamp-2">
+                        {post.title}
+                      </h2>
+                      <p className="text-ink-500 text-[0.94rem] mt-2 line-clamp-2 flex-1">
+                        {post.excerpt || (post.content || '').slice(0, 120)}
+                      </p>
+                      <div className="mono flex items-center justify-between text-[0.75rem] text-ink-400 mt-5 pt-4 border-t border-line">
+                        <span>{formatDate(post.createdAt)}</span>
+                        <span>{readMinutes(post.content)} min read</span>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                        Read article <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
-
-      {/* Main Content */}
-      <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center mb-12"
-        >
-          <div className="flex gap-2 flex-wrap">
-            {['all', 'Web Development', 'App Development', 'Data Analysis', 'AI Training'].map((cat) => (
-              <motion.button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-4 py-2 rounded-full transition-all duration-300 text-sm font-semibold border ${
-                  selectedCategory === cat
-                    ? 'bg-brand-gradient border-transparent text-white'
-                    : 'bg-canvas border-ink-100 text-ink-500 hover:text-ink-900 hover:border-ink-100'
-                }`}
-              >
-                {cat === 'all' ? 'All Posts' : cat}
-              </motion.button>
-            ))}
-          </div>
-
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            className="input-studio !w-auto text-sm !py-2.5"
-          >
-            <option value="desc" className="bg-ink-900">Newest First</option>
-            <option value="asc" className="bg-ink-900">Oldest First</option>
-          </select>
-        </motion.div>
-
-        {/* Posts Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(6)].map((_, i) => (
-              <BlogPostSkeletonDark key={i} />
-            ))}
-          </div>
-        ) : posts.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-ink-400 text-lg">No posts found in this category yet — check back soon.</p>
-          </div>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView={isVisible ? 'visible' : 'hidden'}
-            viewport={{ once: true, amount: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {posts.map((post) => (
-              <motion.div key={post.id} variants={itemVariants}>
-                <Link href={`/blog/post?id=${encodeURIComponent(post.slug || post.id)}`}>
-                  <TiltCard intensity={5}>
-                    <div className="group card-studio card-studio-hover overflow-hidden h-full flex flex-col">
-                      {post.imageUrl ? (
-                        <div className="relative h-48 overflow-hidden bg-canvas">
-                          <motion.img
-                            src={post.imageUrl}
-                            alt={post.title}
-                            className="w-full h-full object-cover"
-                            whileHover={{ scale: 1.08 }}
-                            transition={{ duration: 0.4 }}
-                          />
-                        </div>
-                      ) : (
-                        <div className="h-48 bg-gradient-to-br from-brand-50 via-white to-sky-50 flex items-center justify-center">
-                          <FileText className="w-10 h-10 text-brand-500" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                      )}
-
-                      <div className="p-6 flex flex-col justify-between flex-1">
-                        <div>
-                          <span className="badge-studio mb-3 !py-1 !text-xs">{post.category}</span>
-
-                          <h3 className="text-xl font-bold font-poppins mt-3 mb-2 text-ink-900 group-hover:text-brand-700 transition-colors duration-300 line-clamp-2">
-                            {post.title}
-                          </h3>
-
-                          <p className="text-ink-500 text-sm mb-4 line-clamp-2">
-                            {post.excerpt || post.content.substring(0, 100)}
-                          </p>
-                        </div>
-
-                        <div>
-                          <div className="flex justify-between items-center pt-4 border-t border-ink-100 text-xs text-ink-400">
-                            <span>{post.author || 'Abuhub'}</span>
-                            <span>
-                              {new Date(post.createdAt).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                              })}
-                            </span>
-                          </div>
-
-                          <div className="mt-4 text-brand-600 font-semibold flex items-center gap-2 text-sm">
-                            Read More <span aria-hidden="true">→</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </TiltCard>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </div>
-    </div>
+    </>
   );
 }

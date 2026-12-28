@@ -1,44 +1,60 @@
 /**
- * About Page
- * Company overview — mission, values and approach.
- * Reuses the existing AboutSection/ProcessSection content — no new facts
- * invented (see docs/ARCHITECTURE.md).
+ * About Page — v5
+ * Navy header with a key-facts panel, "Why Abuhub", the process band and
+ * the CTA panel. Figures are the ones already published on the site.
  */
 
+import PageHeader from '@/components/PageHeader';
 import AboutSection from '@/components/AboutSection';
 import ProcessSection from '@/components/ProcessSection';
-import AboutCTA from '@/components/AboutCTA';
+import StatsCTASection from '@/components/StatsCTASection';
 
 export const metadata = {
   title: 'About Abuhub — Build Smarter. Grow Together.',
   description:
-    'Abuhub is a technology, data and innovation hub helping founders and operators turn ambitious ideas into products people actually use.',
+    'Abuhub is an independent technology, data and innovation hub helping growing businesses turn ambitious ideas into products people actually use.',
 };
+
+const facts = [
+  { value: '50+', label: 'Projects shipped' },
+  { value: '30+', label: 'Businesses served' },
+  { value: '12+', label: 'Specialists' },
+  { value: '4.9', label: 'Avg. client rating' },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <section className="relative px-3 sm:px-6 pt-20 sm:pt-24">
-        <div className="hero-card max-w-7xl mx-auto py-16 sm:py-20 px-6 sm:px-10">
-          <div className="grain-overlay" aria-hidden="true" />
-          <div className="relative max-w-2xl">
-            <span className="badge-studio mb-4 inline-flex">About Abuhub</span>
-            <h1 className="text-5xl md:text-6xl font-bold font-poppins mb-4 mt-4 text-ink-900">
-              Build Smarter. Grow Together.
-            </h1>
-            <p className="text-ink-600 text-lg">
-              We&apos;re an independent technology, data &amp; innovation hub — we design
-              and engineer web, mobile and AI products, then stay on as a hands-on growth
-              partner for the businesses and organizations we work with.
-            </p>
-          </div>
-        </div>
-      </section>
-
+    <>
+      <PageHeader
+        eyebrow="About Abuhub"
+        title={
+          <>
+            Build smarter.
+            <br />
+            <em className="text-leaf">Grow</em> together.
+          </>
+        }
+        lead="We're an independent technology, data & innovation hub. We design and engineer web, mobile and AI products, then stay on as a hands-on growth partner for the businesses and organisations we work with."
+        aside={
+          <dl className="panel-proof grid grid-cols-2 gap-px !p-0 overflow-hidden bg-line">
+            {facts.map((f) => (
+              <div key={f.label} className="bg-white p-6 flex flex-col-reverse">
+                <dt className="text-sm text-ink-500 mt-2">{f.label}</dt>
+                <dd className="mono text-[2.2rem] leading-none text-brand-600">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        }
+      />
       <AboutSection />
       <ProcessSection />
-      <AboutCTA />
-    </div>
+      <div className="pt-20 sm:pt-28">
+        <StatsCTASection
+          eyebrow="Work with us"
+          title="Want to build something together?"
+          text="Tell us about your project and we'll get back to you within one working day."
+        />
+      </div>
+    </>
   );
 }

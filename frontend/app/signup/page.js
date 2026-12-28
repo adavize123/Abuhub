@@ -10,7 +10,8 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandMark from '@/components/BrandMark';
+import AuthAside from '@/components/AuthAside';
 import { authApi } from '@/lib/api/authApi';
 import { useAuth } from '@/context/AuthContext';
 
@@ -57,21 +58,18 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 pt-24 pb-16 overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="brand-blob w-80 h-80 bg-brand-700/20 top-20 -left-10" />
-        <div className="brand-blob w-96 h-96 bg-brand-600/15 bottom-10 -right-10" style={{ animationDelay: '3s' }} />
-      </div>
+    <div className="min-h-screen grid lg:grid-cols-2">
+      <AuthAside title="Start building with us." text="Create an account to brief a project, track progress and keep everything in one place." />
+      <div className="flex items-center justify-center px-5 pt-28 pb-16 lg:pt-32">
 
       {/* Signup Form */}
-      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 w-full max-w-md">
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="w-full max-w-md">
         {/* Header */}
         <motion.div variants={itemVariants} className="text-center mb-8">
-          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-ink-100 bg-cream-50">
-            <Image src="/images/logo.png" alt="Abuhub" fill className="object-cover" />
-          </div>
-          <h1 className="text-4xl font-bold font-poppins mb-2 text-ink-900">Create Account</h1>
+          <span className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-white border border-line grid place-items-center">
+            <BrandMark className="w-8 h-8" />
+          </span>
+          <h1 className="heading-lg !text-[2.6rem] mb-2">Create Account</h1>
           <p className="text-ink-500">Join the Abuhub community</p>
         </motion.div>
 
@@ -81,7 +79,7 @@ export default function SignupPage() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm"
+              className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm"
             >
               {apiError}
             </motion.div>
@@ -95,9 +93,9 @@ export default function SignupPage() {
                 type="text"
                 {...register('firstName', { required: 'Required', minLength: { value: 2, message: 'Min 2 characters' } })}
                 placeholder="John"
-                className={`input-studio !py-2.5 ${errors.firstName ? '!border-red-400/50' : ''}`}
+                className={`input-studio !py-2.5 ${errors.firstName ? '!border-red-400' : ''}`}
               />
-              {errors.firstName && <p className="text-red-400 text-xs mt-1">{errors.firstName.message}</p>}
+              {errors.firstName && <p className="text-red-600 text-xs mt-1">{errors.firstName.message}</p>}
             </motion.div>
 
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
@@ -106,9 +104,9 @@ export default function SignupPage() {
                 type="text"
                 {...register('lastName', { required: 'Required', minLength: { value: 2, message: 'Min 2 characters' } })}
                 placeholder="Doe"
-                className={`input-studio !py-2.5 ${errors.lastName ? '!border-red-400/50' : ''}`}
+                className={`input-studio !py-2.5 ${errors.lastName ? '!border-red-400' : ''}`}
               />
-              {errors.lastName && <p className="text-red-400 text-xs mt-1">{errors.lastName.message}</p>}
+              {errors.lastName && <p className="text-red-600 text-xs mt-1">{errors.lastName.message}</p>}
             </motion.div>
           </div>
 
@@ -122,9 +120,9 @@ export default function SignupPage() {
                 pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' },
               })}
               placeholder="your@email.com"
-              className={`input-studio !py-2.5 ${errors.email ? '!border-red-400/50' : ''}`}
+              className={`input-studio !py-2.5 ${errors.email ? '!border-red-400' : ''}`}
             />
-            {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-600 text-xs mt-1">{errors.email.message}</p>}
           </motion.div>
 
           {/* Password Field */}
@@ -137,9 +135,9 @@ export default function SignupPage() {
                 minLength: { value: 6, message: 'Password must be at least 6 characters' },
               })}
               placeholder="••••••••"
-              className={`input-studio !py-2.5 ${errors.password ? '!border-red-400/50' : ''}`}
+              className={`input-studio !py-2.5 ${errors.password ? '!border-red-400' : ''}`}
             />
-            {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password.message}</p>}
+            {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password.message}</p>}
           </motion.div>
 
           {/* Confirm Password Field */}
@@ -152,9 +150,9 @@ export default function SignupPage() {
                 validate: (value) => value === password || 'Passwords do not match',
               })}
               placeholder="••••••••"
-              className={`input-studio !py-2.5 ${errors.confirmPassword ? '!border-red-400/50' : ''}`}
+              className={`input-studio !py-2.5 ${errors.confirmPassword ? '!border-red-400' : ''}`}
             />
-            {errors.confirmPassword && <p className="text-red-400 text-xs mt-1">{errors.confirmPassword.message}</p>}
+            {errors.confirmPassword && <p className="text-red-600 text-xs mt-1">{errors.confirmPassword.message}</p>}
           </motion.div>
 
           {/* Terms Checkbox */}
@@ -167,7 +165,7 @@ export default function SignupPage() {
             <input
               type="checkbox"
               {...register('terms', { required: 'You must agree to the terms' })}
-              className="w-4 h-4 mt-1 rounded border border-ink-100 accent-brand-500"
+              className="w-4 h-4 mt-1 rounded border border-line accent-brand-500"
             />
             <span className="text-sm text-ink-500">
               I agree to the{' '}
@@ -180,7 +178,7 @@ export default function SignupPage() {
               </Link>
             </span>
           </motion.label>
-          {errors.terms && <p className="text-red-400 text-xs mt-1">{errors.terms.message}</p>}
+          {errors.terms && <p className="text-red-600 text-xs mt-1">{errors.terms.message}</p>}
 
           {/* Submit Button */}
           <motion.button
@@ -191,7 +189,7 @@ export default function SignupPage() {
             transition={{ delay: 0.4 }}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.97 }}
-            className="w-full btn-pill-brand !rounded-xl disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+            className="w-full btn-pill-solid disabled:opacity-50 disabled:cursor-not-allowed mt-2"
           >
             {isSubmitting ? 'Creating account...' : 'Create Account'}
           </motion.button>
@@ -205,6 +203,7 @@ export default function SignupPage() {
           </Link>
         </motion.p>
       </motion.div>
+      </div>
     </div>
   );
 }

@@ -34,7 +34,13 @@ module.exports = {
           'border-light': '#3a4457',
         },
         /* v4 light canvas — warm off-white page background */
-        canvas: '#FAFAF7',
+        canvas: '#F7F5EF',
+        /* v5 (Zinchi-grade) surfaces */
+        'canvas-2': '#EFECE4',
+        line: '#E4DFD3',
+        leaf: '#34C26F',
+        mint: '#E3F4E9',
+        navy: { DEFAULT: '#0B1A2E', 2: '#13253F', 3: '#1C3150' },
         /* Brand palette — derived from the ABUHUB logo (navy mark + green leaf on cream) */
         cream: {
           50: '#FFFFFF',
@@ -52,9 +58,9 @@ module.exports = {
           400: '#576389',
           500: '#3B4568',
           600: '#283350',
-          700: '#1B2540',
-          800: '#111A2E',
-          900: '#0A1120',
+          700: '#1C3150',
+          800: '#13253F',
+          900: '#0B1A2E',
           950: '#050810',
         },
         brand: {
@@ -76,10 +82,11 @@ module.exports = {
         display: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'],
         poppins: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'],
         inter: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       backgroundImage: {
         'brand-gradient': 'linear-gradient(135deg, #177C43 0%, #1F9954 45%, #63CC8B 100%)',
-        'ink-gradient': 'linear-gradient(135deg, #0A1120 0%, #1B2540 100%)',
+        'ink-gradient': 'linear-gradient(160deg, #0B1A2E 0%, #13253F 70%, #122C3A 100%)',
         /* v3 — restrained near-black with a faint corner glow, replacing the
            loud saturated radial burst. This is the single highest-leverage
            change: every page reusing .hero-card inherits the calmer look. */
@@ -184,7 +191,9 @@ module.exports = {
         'glow-purple': '0 0 20px rgba(138, 43, 226, 0.3)',
         'glow-lg': '0 0 40px rgba(0, 240, 255, 0.2)',
         soft: '0 30px 80px -20px rgba(10, 17, 32, 0.18)',
-        card: '0 2px 8px rgba(10, 17, 32, 0.04), 0 20px 40px -16px rgba(10, 17, 32, 0.12)',
+        card: '0 1px 2px rgba(11, 26, 46, 0.04)',
+        lift: '0 18px 40px -24px rgba(11, 26, 46, 0.35)',
+        panel: '0 30px 80px -30px rgba(0, 0, 0, 0.55)',
         'brand-glow': '0 10px 40px -8px rgba(31, 153, 84, 0.45)',
         'ink-glow': '0 10px 40px -8px rgba(10, 17, 32, 0.35)',
       },

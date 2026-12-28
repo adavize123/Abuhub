@@ -1,6 +1,8 @@
 /**
- * Single Blog Post Page
- * Displays full blog post content
+ * Single Blog Post Page — v5
+ * Navy header with category, Fraunces title and a mono meta row; optional
+ * cover image overlapping the header; a readable 68ch article column.
+ * Content is rendered as plain paragraphs (no raw HTML injection).
  */
 
 'use client';
@@ -8,165 +10,113 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { fetchBlogPostById } from '@/lib/api/client';
-import { toast } from 'react-toastify';
+import StatsCTASection from '@/components/StatsCTASection';
+
+const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const readMinutes = (text = '') => Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 200));
 
 function BlogPostPageContent() {
-  // Static export: the item comes from the query string (?slug= / ?id=),
+  // Static export: the item comes from the query string (?id= / ?slug=),
   // so new content works without rebuilding the site.
   const searchParams = useSearchParams();
-  const params = { id: searchParams.get('id') || searchParams.get('slug') };
+  const id = searchParams.get('id') || searchParams.get('slug');
   const [post, setPost] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const getPost = async () => {
-      try {
-        setIsLoading(true);
-        const data = await fetchBlogPostById(params.id);
-        setPost(data);
-      } catch (error) {
-        console.error('Failed to fetch post:', error);
-        toast.error('Failed to load blog post');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (params.id) {
-      getPost();
+    let mounted = true;
+    if (!id) {
+      setIsLoading(false);
+      return;
     }
-  }, [params.id]);
+    fetchBlogPostById(id)
+      .then((data) => mounted && setPost(data))
+      .catch(() => mounted && setPost(null))
+      .finally(() => mounted && setIsLoading(false));
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-32 flex items-center justify-center">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-          className="w-12 h-12 border-4 border-brand-500/20 border-t-brand-400 rounded-full"
-        />
+      <div className="bg-navy-band min-h-[50vh] pt-40" aria-busy="true">
+        <div className="container-site max-w-3xl animate-pulse">
+          <div className="h-4 w-28 bg-white/10 rounded mb-6" />
+          <div className="h-12 bg-white/10 rounded mb-3" />
+          <div className="h-12 w-2/3 bg-white/10 rounded" />
+        </div>
       </div>
     );
   }
 
   if (!post) {
     return (
-      <div className="min-h-screen pt-32 px-4">
-        <div className="max-w-3xl mx-auto text-center py-20">
-          <h1 className="text-3xl font-bold mb-4 text-ink-900 font-poppins">Post Not Found</h1>
-          <p className="text-ink-500 mb-8">The post you&apos;re looking for doesn&apos;t exist.</p>
-          <Link href="/blog" className="btn-pill-brand">
-            Back to Blog
-          </Link>
-        </div>
+      <div className="container-site pt-40 pb-20 text-center max-w-xl">
+        <h1 className="heading-lg mb-4">Post not found</h1>
+        <p className="lead mb-8">The article you&apos;re looking for doesn&apos;t exist.</p>
+        <Link href="/blog" className="btn-pill-solid">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to the journal
+        </Link>
       </div>
     );
   }
 
+  const paragraphs = (post.content || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
+
   return (
-    <div className="min-h-screen pt-28 sm:pt-32">
-      {/* Featured Image */}
+    <>
+      <header className={`bg-navy-band tex-leaf text-white pt-[8.5rem] sm:pt-40 ${post.imageUrl ? 'pb-40 sm:pb-52' : 'pb-16 sm:pb-20'}`}>
+        <div className="container-site max-w-[52rem]">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white mb-8">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Journal
+          </Link>
+          {post.category && <p className="eyebrow-on-navy mb-5">{post.category}</p>}
+          <h1 className="text-[2.4rem] sm:text-[3.6rem] leading-[1.06] tracking-[-0.03em]">{post.title}</h1>
+          <p className="mono flex flex-wrap gap-x-5 gap-y-1 text-[0.8rem] text-white/60 mt-6">
+            <span>{post.author || 'Abuhub Team'}</span>
+            <span>{formatDate(post.createdAt)}</span>
+            <span>{readMinutes(post.content)} min read</span>
+          </p>
+        </div>
+      </header>
+
       {post.imageUrl && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          className="relative h-72 md:h-[26rem] overflow-hidden mx-3 sm:mx-6 rounded-[1.75rem] sm:rounded-[2.5rem]"
-        >
-          <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-transparent" />
-        </motion.div>
+        <div className="container-site max-w-[60rem] -mt-28 sm:-mt-36 relative z-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={post.imageUrl} alt="" className="w-full aspect-[16/8] object-cover rounded-[22px] shadow-panel" />
+        </div>
       )}
 
-      {/* Content */}
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-8">
-          <span className="badge-studio mb-4">{post.category}</span>
+      <article className="container-site max-w-[44rem] py-16 sm:py-20">
+        {post.excerpt && (
+          <p className="font-serif-display !font-medium text-[1.45rem] leading-snug text-ink-900 mb-8">{post.excerpt}</p>
+        )}
+        <div className="space-y-6 text-[1.075rem] leading-[1.8] text-ink-600">
+          {paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold font-poppins mt-4 mb-4 text-ink-900">{post.title}</h1>
-
-          <div className="flex flex-wrap items-center gap-6 text-ink-400 text-sm">
-            <span>By {post.author || 'Abuhub Team'}</span>
-            <span>
-              {new Date(post.createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </span>
-            <span>📖 {Math.ceil(post.content.split(' ').length / 200)} min read</span>
-            <span>👁️ {post.readCount || 0} views</span>
-          </div>
-        </motion.div>
-
-        <div className="studio-divider my-8" />
-
-        {/* Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="prose prose-invert max-w-none mb-12"
-        >
-          <div
-            className="text-ink-600 leading-relaxed text-lg space-y-4"
-            dangerouslySetInnerHTML={{
-              __html: post.content
-                .split('\n')
-                .map((paragraph) => `<p>${paragraph}</p>`)
-                .join(''),
-            }}
-          />
-        </motion.div>
-
-        {/* Tags */}
-        {post.tags && post.tags.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-wrap gap-2 mb-12 pt-8 border-t border-ink-100"
-          >
-            {post.tags.map((tag, index) => (
-              <span
-                key={index}
-                className="px-3 py-1 rounded-full bg-canvas border border-ink-100 text-ink-600 text-sm hover:border-brand-200 hover:text-brand-700 transition-colors cursor-pointer"
-              >
+        {Array.isArray(post.tags) && post.tags.length > 0 && (
+          <ul className="flex flex-wrap gap-2 mt-12 pt-8 border-t border-line" aria-label="Tags">
+            {post.tags.map((tag) => (
+              <li key={tag} className="mono text-[0.78rem] px-3 py-1.5 rounded-full bg-white border border-line text-ink-600">
                 #{tag}
-              </span>
+              </li>
             ))}
-          </motion.div>
+          </ul>
         )}
 
-        {/* Back Button */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.6 }}>
-          <Link href="/blog" className="btn-pill-ghost inline-flex">
-            ← Back to Blog
-          </Link>
-        </motion.div>
+        <Link href="/blog" className="btn-pill-ghost mt-10">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> More articles
+        </Link>
       </article>
 
-      {/* Related Posts Section */}
-      <div className="py-12 mt-4 px-4 sm:px-6">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold font-poppins mb-8 text-ink-900">More Articles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[1, 2].map((i) => (
-              <Link key={i} href="/blog" className="group">
-                <div className="card-studio card-studio-hover p-6">
-                  <h3 className="font-semibold text-ink-600 group-hover:text-brand-700 transition-colors">
-                    Read more from our blog →
-                  </h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+      <StatsCTASection />
+    </>
   );
 }
 

@@ -11,7 +11,8 @@ import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandMark from '@/components/BrandMark';
+import AuthAside from '@/components/AuthAside';
 import { authApi } from '@/lib/api/authApi';
 import { useAuth } from '@/context/AuthContext';
 
@@ -58,21 +59,18 @@ export default function LoginPageClient() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 pt-24 pb-16 overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="brand-blob w-80 h-80 bg-brand-700/20 top-20 -left-10" />
-        <div className="brand-blob w-96 h-96 bg-brand-600/15 bottom-10 -right-10" style={{ animationDelay: '3s' }} />
-      </div>
+    <div className="min-h-screen grid lg:grid-cols-2">
+      <AuthAside title="Welcome back." text="Sign in to follow your project, see weekly demos and message the team." />
+      <div className="flex items-center justify-center px-5 pt-28 pb-16 lg:pt-32">
 
       {/* Login Form */}
-      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 w-full max-w-md">
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="w-full max-w-md">
         {/* Header */}
         <motion.div variants={itemVariants} className="text-center mb-8">
-          <div className="relative w-14 h-14 mx-auto mb-4 rounded-2xl overflow-hidden ring-1 ring-ink-100 bg-cream-50">
-            <Image src="/images/logo.png" alt="Abuhub" fill className="object-cover" />
-          </div>
-          <h1 className="text-4xl font-bold font-poppins mb-2 text-ink-900">Welcome Back</h1>
+          <span className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-white border border-line grid place-items-center">
+            <BrandMark className="w-8 h-8" />
+          </span>
+          <h1 className="heading-lg !text-[2.6rem] mb-2">Sign in</h1>
           <p className="text-ink-500">Sign in to your Abuhub account</p>
         </motion.div>
 
@@ -82,7 +80,7 @@ export default function LoginPageClient() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm"
+              className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm"
             >
               {apiError}
             </motion.div>
@@ -101,9 +99,9 @@ export default function LoginPageClient() {
                 },
               })}
               placeholder="your@email.com"
-              className={`input-studio ${errors.email ? '!border-red-400/50' : ''}`}
+              className={`input-studio ${errors.email ? '!border-red-400' : ''}`}
             />
-            {errors.email && <p className="text-red-400 text-xs mt-2">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-600 text-xs mt-2">{errors.email.message}</p>}
           </motion.div>
 
           {/* Password Field */}
@@ -116,9 +114,9 @@ export default function LoginPageClient() {
                 minLength: { value: 6, message: 'Password must be at least 6 characters' },
               })}
               placeholder="••••••••"
-              className={`input-studio ${errors.password ? '!border-red-400/50' : ''}`}
+              className={`input-studio ${errors.password ? '!border-red-400' : ''}`}
             />
-            {errors.password && <p className="text-red-400 text-xs mt-2">{errors.password.message}</p>}
+            {errors.password && <p className="text-red-600 text-xs mt-2">{errors.password.message}</p>}
           </motion.div>
 
           {/* Remember Me & Forgot Password */}
@@ -129,7 +127,7 @@ export default function LoginPageClient() {
             className="flex justify-between items-center"
           >
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="w-4 h-4 rounded border border-ink-100 accent-brand-500" />
+              <input type="checkbox" className="w-4 h-4 rounded border border-line accent-brand-500" />
               <span className="text-sm text-ink-500">Remember me</span>
             </label>
             <Link href="#" className="text-sm text-brand-600 hover:text-brand-700 transition-colors font-medium">
@@ -146,7 +144,7 @@ export default function LoginPageClient() {
             transition={{ delay: 0.25 }}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.97 }}
-            className="w-full btn-pill-brand !rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full btn-pill-solid disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? 'Signing in...' : 'Sign In'}
           </motion.button>
@@ -160,6 +158,7 @@ export default function LoginPageClient() {
           </Link>
         </motion.p>
       </motion.div>
+      </div>
     </div>
   );
 }

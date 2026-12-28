@@ -1,13 +1,13 @@
 /**
  * Home Page
- * Main landing page — hero, services, story, process, proof and contact
+ * Hero (with proof panel) → services → process → selected work →
+ * client stories → CTA → contact
  */
 
 import HeroSection from '../components/HeroSection';
-import ImpactStrip from '../components/ImpactStrip';
 import ServicesSection from '../components/ServicesSection';
-import AboutSection from '../components/AboutSection';
 import ProcessSection from '../components/ProcessSection';
+import WorkSection from '../components/WorkSection';
 import Testimonials from '../components/Testimonials';
 import StatsCTASection from '../components/StatsCTASection';
 import ContactSection from '../components/ContactSection';
@@ -15,17 +15,16 @@ import ContactSection from '../components/ContactSection';
 export const metadata = {
   title: 'Abuhub — Build Smarter. Grow Together.',
   description:
-    'Abuhub is a technology, data and innovation hub helping ambitious businesses ship modern web & mobile products, unlock AI, and scale with confidence.',
+    'Abuhub designs and engineers web, mobile and AI products for growing businesses, then stays on as the team that helps them grow.',
 };
 
 export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <ImpactStrip />
       <ServicesSection />
-      <AboutSection />
       <ProcessSection />
+      <WorkSection />
       <Testimonials />
       <StatsCTASection />
       <ContactSection />
