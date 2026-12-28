@@ -17,6 +17,7 @@
  */
 
 import app from './app.js';
+import { projectId } from './config/firestoreClient.js';
 
 const PORT = process.env.PORT || 5000;
 
@@ -25,7 +26,7 @@ const startServer = () => {
     console.log(`\n${'='.repeat(50)}`);
     console.log(`✓ ABUHUB API Server running on port ${PORT}`);
     console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`✓ Data store: Firestore (project: ${process.env.GOOGLE_CLOUD_PROJECT || 'abuhub-dev'})`);
+    console.log(`✓ Data store: Firestore (project: ${projectId})`);
     console.log(`✓ Base URL: http://localhost:${PORT}`);
     console.log(`${'='.repeat(50)}\n`);
   });

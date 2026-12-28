@@ -25,6 +25,6 @@ services:
       - key: CORS_ORIGINS
         value: https://abuhub.web.app,https://abuhub.firebaseapp.com
       - key: API_URL
-        value: https://abuhub-api.onrender.com
+        value: https://abuhub-cok0.onrender.com
       # Secrets (JWT, SMTP, Cloudinary, captcha…) are NOT listed here: paste
       # backend/.env.render into Environment → "Add from .env" in the dashboard.

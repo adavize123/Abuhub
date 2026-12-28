@@ -20,13 +20,36 @@
  * `.firestore()` directly.
  */
 
+import { readFileSync } from 'node:fs';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
+/**
+ * Project id resolution, in order:
+ *  1. GOOGLE_CLOUD_PROJECT, if set explicitly.
+ *  2. The `project_id` inside the service-account key that
+ *     GOOGLE_APPLICATION_CREDENTIALS points at (production on Render), so a
+ *     forgotten env var can't silently send queries to the wrong project.
+ *  3. 'abuhub-dev' — only meaningful against the local Firestore emulator.
+ */
+function resolveProjectId() {
+  if (process.env.GOOGLE_CLOUD_PROJECT) return process.env.GOOGLE_CLOUD_PROJECT;
+  const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (keyPath) {
+    try {
+      const { project_id: id } = JSON.parse(readFileSync(keyPath, 'utf8'));
+      if (id) return id;
+    } catch (err) {
+      console.error(`Could not read project id from ${keyPath}: ${err.message}`);
+    }
+  }
+  return 'abuhub-dev';
+}
+
+export const projectId = resolveProjectId();
+
 if (!getApps().length) {
-  initializeApp({
-    projectId: process.env.GOOGLE_CLOUD_PROJECT || 'abuhub-dev',
-  });
+  initializeApp({ projectId });
 }
 
 export const db = getFirestore();
